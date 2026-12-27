@@ -12,7 +12,7 @@ window.PORTFOLIO_DATA = {
     "email": "sharmadevansh0606@gmail.com",
     "github": "https://github.com/Shadow-18-creator",
     "linkedin": "https://linkedin.com/in/devansh-sharma-5312933ab",
-    "resumeUrl": "#",
+    "resumeUrl": "assets/Devansh_Sharma_Resume.pdf",
     "about": {
       "summary": "First-year B.Tech Computer Science & Engineering student at ABES Engineering College (2026–2030) specializing in AI engineering and full-stack web development using Python, TypeScript, and SQL. Experienced in building RAG systems, offline-first web applications, and MCP integrations, backed by leadership and communication experience as a Class Representative, debater, and club coordinator.",
       "highlights": [
@@ -105,6 +105,7 @@ window.PORTFOLIO_DATA = {
       ],
       "liveUrl": "https://the-truth-chronicles-reader.lovable.app/",
       "githubUrl": "https://github.com/Shadow-18-creator/the-truth-chronicles-reader",
+      "imageUrl": "assets/preview-truth.svg",
       "date": "2026"
     },
     {
@@ -121,6 +122,7 @@ window.PORTFOLIO_DATA = {
       ],
       "liveUrl": "https://student-query-portal-three.vercel.app/",
       "githubUrl": "https://github.com/Shadow-18-creator/Student-Portal",
+      "imageUrl": "assets/preview-portal.svg",
       "date": "2026"
     },
     {
@@ -137,6 +139,7 @@ window.PORTFOLIO_DATA = {
       ],
       "liveUrl": "https://peergroup.onrender.com/",
       "githubUrl": "https://github.com/Shadow-18-creator/peergroup",
+      "imageUrl": "assets/preview-peergroup.svg",
       "date": "2026"
     }
   ],

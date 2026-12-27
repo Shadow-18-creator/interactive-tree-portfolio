@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <!-- Sticky Navigation -->
@@ -30,6 +30,9 @@
       </nav>
 
       <div class="nav-actions">
+        <button class="btn btn-sm btn-outline" id="open-search-btn" title="Quick Search & Jump (Ctrl+K)">
+          🔍 Search <kbd class="kbd-hint">Ctrl+K</kbd>
+        </button>
         <button class="btn btn-sm btn-outline view-toggle-btn" id="view-toggle-btn" title="Switch between Tree View and Classic List View">
           ☰ Classic View
         </button>
@@ -235,6 +238,7 @@
         </h1>
         <p class="tree-hero-role" id="tree-hero-role"></p>
         <p class="tree-hero-tagline" id="tree-hero-tagline"></p>
+        <div class="tree-github-stats" id="tree-github-stats"></div>
         <div class="tree-hero-cta" id="tree-hero-links"></div>
       </div>
     </aside>
@@ -289,6 +293,7 @@
             Building practical web apps, AI tools, and clean user experiences.
           </p>
           <div class="hero-cta" id="hero-links"></div>
+          <div class="classic-github-stats" id="classic-github-stats"></div>
         </div>
         <div class="hero-3d-wrap" aria-hidden="true">
           <canvas id="hero-3d-canvas" width="380" height="380"></canvas>
@@ -424,6 +429,9 @@
         <button class="icon-btn" id="close-project-modal" aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body">
+        <div id="modal-project-preview-wrap" class="modal-preview-wrap" style="display:none;">
+          <img id="modal-project-preview" alt="Project preview" />
+        </div>
         <p class="modal-date" id="modal-project-date"></p>
         <p id="modal-project-desc" class="modal-desc"></p>
         <div id="modal-project-features-wrap">
@@ -479,7 +487,19 @@
     </div>
   </div>
 
-  <script src="data.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <!-- Quick-Jump Search Modal (Ctrl + K) -->
+  <div class="modal-backdrop" id="search-modal" aria-hidden="true">
+    <div class="modal search-modal" role="dialog" aria-modal="true" aria-label="Quick Search">
+      <div class="search-input-wrap">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder="Search skills, projects, education, clubs (e.g. Python, RAG, PeerGroup)..." autocomplete="off" />
+        <button class="icon-btn icon-btn-sm" id="close-search-modal" aria-label="Close search">✕</button>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <script src="data.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="340" rx="18" fill="url(#g1)"/>
+  <circle cx="670" cy="70" r="95" fill="#34d399" opacity="0.14"/>
+  <circle cx="130" cy="280" r="110" fill="#6366f1" opacity="0.18"/>
+  <rect x="44" y="42" width="142" height="28" rx="14" fill="#10b981" opacity="0.22" stroke="#34d399"/>
+  <text x="115" y="61" text-anchor="middle" fill="#a7f3d0" font-family="Inter, sans-serif" font-size="13" font-weight="700">22 LANGUAGES • MCP</text>
+  <text x="44" y="128" fill="#ffffff" font-family="Inter, sans-serif" font-size="34" font-weight="800">The Truth Chronicles Reader</text>
+  <text x="44" y="166" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="16">Serialized Fiction &amp; Multiverse Platform • AES-256-GCM Author Vaults</text>
+  <rect x="44" y="206" width="215" height="72" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="62" y="234" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="14" font-weight="700">Dual RAG Companions</text>
+  <text x="62" y="258" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">The Keeper &amp; The Watcher</text>
+  <rect x="278" y="206" width="215" height="72" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="296" y="234" fill="#93c5fd" font-family="Inter, sans-serif" font-size="14" font-weight="700">n8n Persona Server</text>
+  <text x="296" y="258" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">Hugging Face Spaces</text>
+  <rect x="512" y="206" width="244" height="72" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="530" y="234" fill="#fde047" font-family="Inter, sans-serif" font-size="14" font-weight="700">Vitest E2E Suites</text>
+  <text x="530" y="258" fill="#94a3b8" font-family="Inter, sans-serif" font-size="12">TanStack Start • Supabase • Firebase</text>
+</svg>

@@ -100,7 +100,9 @@
       trimmed === "#" ||
       trimmed.startsWith("https://") ||
       trimmed.startsWith("http://") ||
-      trimmed.startsWith("mailto:")
+      trimmed.startsWith("mailto:") ||
+      trimmed.startsWith("assets/") ||
+      trimmed.startsWith("./assets/")
     ) {
       return trimmed;
     }
@@ -259,9 +261,11 @@
       .map((proj) => {
         const live = safeUrl(proj.liveUrl);
         const gh = safeUrl(proj.githubUrl);
+        const img = safeUrl(proj.imageUrl);
         return `
       <article class="card project-card">
         <div>
+          ${img ? `<div class="project-thumb-wrap"><img src="${esc(img)}" alt="${esc(proj.title)} preview" loading="lazy" /></div>` : ""}
           ${proj.category ? `<span class="badge">${esc(proj.category)}</span>` : ""}
           <h3 class="card-title">${esc(proj.title)}</h3>
           ${proj.date ? `<div class="card-meta">${esc(proj.date)}</div>` : ""}
@@ -369,10 +373,26 @@
   /* Project Details Modal */
   const projectModal = document.getElementById("project-modal");
 
+  function setModalPreview(imageUrl, title) {
+    const wrap = document.getElementById("modal-project-preview-wrap");
+    const img = document.getElementById("modal-project-preview");
+    if (!wrap || !img) return;
+    const safeImg = safeUrl(imageUrl);
+    if (safeImg) {
+      img.src = safeImg;
+      img.alt = `${title || "Project"} preview`;
+      wrap.style.display = "block";
+    } else {
+      img.removeAttribute("src");
+      wrap.style.display = "none";
+    }
+  }
+
   function openProjectModal(projectId) {
     const proj = (state.projects || []).find((p) => p.id === projectId);
     if (!proj) return;
 
+    setModalPreview(proj.imageUrl, proj.title);
     document.getElementById("modal-project-category").textContent = proj.category || "Project";
     document.getElementById("modal-project-title").textContent = proj.title;
     document.getElementById("modal-project-date").textContent = proj.date ? `Year: ${proj.date}` : "";
@@ -457,6 +477,7 @@
           <div class="field"><label>Key Features (one per line)</label><textarea name="features" rows="2" placeholder="Feature 1&#10;Feature 2">${esc((editingItem?.features || []).join("\n"))}</textarea></div>
           <div class="field"><label>GitHub URL</label><input name="githubUrl" value="${esc(editingItem?.githubUrl || "")}" placeholder="https://github.com/..." /></div>
           <div class="field"><label>Live Demo URL</label><input name="liveUrl" value="${esc(editingItem?.liveUrl || "")}" placeholder="https://..." /></div>
+          <div class="field"><label>Preview Image URL (optional)</label><input name="imageUrl" value="${esc(editingItem?.imageUrl || "")}" placeholder="https://... or assets/preview.svg" /></div>
           <div class="field"><label>Year / Date</label><input name="date" value="${esc(editingItem?.date || "")}" placeholder="2026" /></div>
           <div class="form-actions-row">
             <button type="submit" class="btn btn-primary">${editingItem ? "Save Project" : "+ Add Project"}</button>
@@ -654,6 +675,7 @@
             .filter(Boolean),
           githubUrl: fd.get("githubUrl").trim(),
           liveUrl: fd.get("liveUrl").trim(),
+          imageUrl: fd.get("imageUrl").trim(),
           date: fd.get("date").trim()
         };
       } else if (activeManagerTab === "certifications") {
@@ -998,6 +1020,7 @@
             summary: p.fullDescription || p.shortDescription,
             highlights: p.features || [],
             techStack: p.techStack || [],
+            imageUrl: p.imageUrl || "",
             links: { githubUrl: p.githubUrl || "", liveUrl: p.liveUrl || "" }
           }
         }))
@@ -1138,6 +1161,9 @@
     }
     if (p.email) {
       links.push(`<a class="btn btn-sm btn-outline" href="mailto:${esc(p.email)}">Email</a>`);
+    }
+    if (safeUrl(p.resumeUrl) && p.resumeUrl !== "#") {
+      links.push(`<a class="btn btn-sm btn-outline" href="${esc(safeUrl(p.resumeUrl))}" target="_blank" rel="noopener noreferrer" download>Resume ⬇</a>`);
     }
     linksEl.innerHTML = links.join("");
   }
@@ -1637,6 +1663,7 @@
   }
 
   function openDetailModal(item, domainLabel) {
+    setModalPreview(item.details?.imageUrl, item.title);
     document.getElementById("modal-project-category").textContent = item.category || domainLabel;
     document.getElementById("modal-project-title").textContent = item.title;
     document.getElementById("modal-project-date").textContent = item.date ? `Period / Year: ${item.date}` : "";
@@ -2071,10 +2098,186 @@
     renderManager();
   });
 
+  /* =========================================================
+     Feature 3: Quick-Jump Search Modal (Ctrl + K)
+     ========================================================= */
+  const searchModal = document.getElementById("search-modal");
+  const searchInput = document.getElementById("search-input");
+
+  function openSearchModal() {
+    if (!searchModal) return;
+    renderSearchResults("");
+    searchModal.classList.add("open");
+    searchModal.setAttribute("aria-hidden", "false");
+    if (searchInput) {
+      searchInput.value = "";
+      setTimeout(() => searchInput.focus(), 40);
+    }
+  }
+
+  function closeSearchModal() {
+    if (!searchModal) return;
+    searchModal.classList.remove("open");
+    searchModal.setAttribute("aria-hidden", "true");
+  }
+
+  function renderSearchResults(query) {
+    const container = document.getElementById("search-results");
+    if (!container) return;
+    const q = String(query || "").trim().toLowerCase();
+    const domains = getTreeDomains(state);
+    const matches = [];
+
+    domains.forEach((dom) => {
+      (dom.items || []).forEach((item) => {
+        const hay = [
+          dom.label,
+          item.title,
+          item.category,
+          item.leafNote,
+          ...(item.leaves || []),
+          item.details?.summary || ""
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!q || hay.includes(q)) {
+          matches.push({ dom, item });
+        }
+      });
+    });
+
+    if (!matches.length) {
+      container.innerHTML = `<p class="card-text" style="padding:0.75rem;">No matching items found for "${esc(query)}".</p>`;
+      return;
+    }
+
+    container.innerHTML = matches
+      .slice(0, 14)
+      .map(
+        ({ dom, item }, idx) => `
+      <button type="button" class="search-result-row" data-search-idx="${idx}">
+        <div>
+          <div class="search-result-title">${esc(item.title)}</div>
+          <div class="search-result-sub">${esc(item.leafNote || (item.leaves || []).slice(0, 3).join(", "))}</div>
+        </div>
+        <span class="badge" style="margin:0;">${esc(dom.label)}</span>
+      </button>`
+      )
+      .join("");
+
+    container.querySelectorAll("[data-search-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hit = matches[Number(btn.dataset.searchIdx)];
+        if (!hit) return;
+        closeSearchModal();
+        if (document.body.classList.contains("tree-mode") && window.innerWidth >= 900) {
+          zoomToDomain(hit.dom.id);
+        }
+        openDetailModal(hit.item, hit.dom.label);
+      });
+    });
+  }
+
+  /* =========================================================
+     Feature 4: Live GitHub Stats Integration
+     ========================================================= */
+  async function fetchGitHubStats() {
+    const ghUrl = safeUrl(state.profile?.github);
+    if (!ghUrl) return;
+    const username = ghUrl.replace(/\/+$/, "").split("/").pop();
+    if (!username) return;
+
+    const cacheKey = `gh_stats_${username}`;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Date.now() - parsed.ts < 15 * 60 * 1000) {
+          renderGitHubStats(parsed.stats);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      const [userRes, reposRes] = await Promise.all([
+        fetch(`https://api.github.com/users/${encodeURIComponent(username)}`),
+        fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`)
+      ]);
+      if (!userRes.ok) return;
+      const user = await userRes.json();
+      const repos = reposRes.ok ? await reposRes.json() : [];
+
+      const totalStars = Array.isArray(repos)
+        ? repos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0)
+        : 0;
+      const langCounts = {};
+      if (Array.isArray(repos)) {
+        repos.forEach((r) => {
+          if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+        });
+      }
+      const topLangs = Object.entries(langCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 2)
+        .map(([lang]) => lang);
+
+      const stats = {
+        repos: user.public_repos ?? repos.length,
+        stars: totalStars,
+        followers: user.followers ?? 0,
+        topLangs
+      };
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), stats }));
+      } catch (_) {}
+      renderGitHubStats(stats);
+    } catch (_) {
+      // Fail silently if offline or rate-limited
+    }
+  }
+
+  function renderGitHubStats(stats) {
+    if (!stats) return;
+    const badges = [
+      `<span class="gh-stat-badge">📦 ${stats.repos} Repos</span>`,
+      `<span class="gh-stat-badge">★ ${stats.stars} Stars</span>`,
+      stats.topLangs?.length
+        ? `<span class="gh-stat-badge">⚡ ${esc(stats.topLangs.join(" / "))}</span>`
+        : ""
+    ]
+      .filter(Boolean)
+      .join("");
+
+    const treeBox = document.getElementById("tree-github-stats");
+    const classicBox = document.getElementById("classic-github-stats");
+    if (treeBox) treeBox.innerHTML = badges;
+    if (classicBox) classicBox.innerHTML = badges;
+  }
+
+  const openSearchBtn = document.getElementById("open-search-btn");
+  if (openSearchBtn) openSearchBtn.addEventListener("click", openSearchModal);
+  const closeSearchBtn = document.getElementById("close-search-modal");
+  if (closeSearchBtn) closeSearchBtn.addEventListener("click", closeSearchModal);
+  if (searchModal) {
+    searchModal.addEventListener("click", (e) => {
+      if (e.target === searchModal) closeSearchModal();
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => renderSearchResults(e.target.value));
+  }
+
   document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openSearchModal();
+      return;
+    }
     if (e.key === "Escape") {
       closeProjectModal();
       closeManagerModal();
+      closeSearchModal();
       toggleContactRoots(false);
     }
   });
@@ -2085,4 +2288,5 @@
   initHero3D();
   initSkyCanvas();
   loadFromServerStorage();
+  fetchGitHubStats();
 })();
