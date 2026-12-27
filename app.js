@@ -2179,59 +2179,61 @@
   }
 
   /* =========================================================
-     Feature 4: Live GitHub Stats Integration
+     Feature 4: Real-Time Live GitHub Data Integration
      ========================================================= */
+  let liveRepoMap = {};
+
   async function fetchGitHubStats() {
     const ghUrl = safeUrl(state.profile?.github);
     if (!ghUrl) return;
     const username = ghUrl.replace(/\/+$/, "").split("/").pop();
     if (!username) return;
 
-    const cacheKey = `gh_stats_${username}`;
-    try {
-      const cached = sessionStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Date.now() - parsed.ts < 15 * 60 * 1000) {
-          renderGitHubStats(parsed.stats);
-          return;
-        }
-      }
-    } catch (_) {}
-
     try {
       const [userRes, reposRes] = await Promise.all([
-        fetch(`https://api.github.com/users/${encodeURIComponent(username)}`),
-        fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`)
+        fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+          cache: "no-store"
+        }),
+        fetch(
+          `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed`,
+          { cache: "no-store" }
+        )
       ]);
       if (!userRes.ok) return;
       const user = await userRes.json();
       const repos = reposRes.ok ? await reposRes.json() : [];
 
-      const totalStars = Array.isArray(repos)
-        ? repos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0)
-        : 0;
+      liveRepoMap = {};
+      let totalStars = 0;
       const langCounts = {};
       if (Array.isArray(repos)) {
         repos.forEach((r) => {
+          totalStars += r.stargazers_count || 0;
           if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+          if (r.name) {
+            liveRepoMap[r.name.toLowerCase()] = {
+              stars: r.stargazers_count || 0,
+              forks: r.forks_count || 0,
+              language: r.language || "",
+              pushedAt: r.pushed_at || r.updated_at || ""
+            };
+          }
         });
       }
+
       const topLangs = Object.entries(langCounts)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 2)
         .map(([lang]) => lang);
 
-      const stats = {
+      const latestRepo = Array.isArray(repos) && repos.length ? repos[0] : null;
+      renderGitHubStats({
         repos: user.public_repos ?? repos.length,
         stars: totalStars,
         followers: user.followers ?? 0,
-        topLangs
-      };
-      try {
-        sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), stats }));
-      } catch (_) {}
-      renderGitHubStats(stats);
+        topLangs,
+        latestRepo: latestRepo?.name || ""
+      });
     } catch (_) {
       // Fail silently if offline or rate-limited
     }
@@ -2240,7 +2242,7 @@
   function renderGitHubStats(stats) {
     if (!stats) return;
     const badges = [
-      `<span class="gh-stat-badge">📦 ${stats.repos} Repos</span>`,
+      `<span class="gh-stat-badge" title="Live from GitHub API">● Live: ${stats.repos} Repos</span>`,
       `<span class="gh-stat-badge">★ ${stats.stars} Stars</span>`,
       stats.topLangs?.length
         ? `<span class="gh-stat-badge">⚡ ${esc(stats.topLangs.join(" / "))}</span>`
@@ -2289,4 +2291,8 @@
   initSkyCanvas();
   loadFromServerStorage();
   fetchGitHubStats();
+  setInterval(fetchGitHubStats, 60000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") fetchGitHubStats();
+  });
 })();
