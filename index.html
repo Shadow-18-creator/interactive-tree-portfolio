@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <!-- Sticky Navigation -->
@@ -147,6 +147,8 @@
           <g class="scenery-layer" aria-hidden="true">
             <path d="M-40,655 Q220,565 480,625 Q760,555 1020,620 Q1140,585 1240,640 L1240,760 L-40,760 Z" fill="url(#hill-far-grad)" opacity="0.65" />
             <path d="M-40,680 Q180,620 420,665 Q680,610 950,660 Q1120,635 1240,675 L1240,760 L-40,760 Z" fill="url(#meadow-grad)" />
+            <!-- Cast Canopy Shadow on Meadow -->
+            <ellipse cx="622" cy="702" rx="340" ry="32" class="tree-cast-shadow" />
             <ellipse cx="600" cy="706" rx="500" ry="48" fill="url(#ground-grad)" class="tree-ground" />
             <!-- Grass Blades & Meadow Tufts -->
             <g class="grass-tufts">
@@ -210,13 +212,18 @@
             />
             <!-- Sunlit Left Bark Rim -->
             <path d="M524,676 C552,642 566,596 569,538 C571,498 564,468 552,438" class="bark-sun-rim" />
-            <!-- Bark Grain & Wood Furrows -->
+            <!-- Bark Grain, Cracks & Wood Furrows -->
             <path d="M578,664 C582,608 584,552 578,492" class="bark-furrow" />
             <path d="M602,668 C604,612 603,555 604,495" class="bark-furrow" />
             <path d="M624,664 C620,608 618,552 624,492" class="bark-furrow" />
             <path d="M554,670 C564,638 570,608 572,575" class="bark-furrow" />
             <path d="M648,670 C638,638 632,608 630,575" class="bark-furrow" />
+            <path d="M588,528 Q592,508 587,488 M613,540 Q617,518 614,495 M569,622 Q574,602 570,582" class="bark-crack" />
             <ellipse cx="598" cy="560" rx="8" ry="16" class="bark-knot" />
+            <!-- Subtle Moss Patches at Base -->
+            <path d="M518,684 Q538,668 556,678 Q544,690 518,684 Z" class="trunk-moss" />
+            <path d="M646,680 Q668,668 688,686 Q664,692 646,680 Z" class="trunk-moss" />
+            <path d="M574,650 Q584,638 594,652 Q583,658 574,650 Z" class="trunk-moss" />
           </g>
 
           <!-- 7 Canopy Limbs (Level 1) -->
@@ -499,7 +506,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+  <script src="data.js?v=18"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

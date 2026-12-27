@@ -1238,54 +1238,67 @@
         );
       }
 
+      // Forked wooden sub-twigs reaching into the foliage
       const twigLeft = svgEl("path", {
-        d: createTaperedBoughPath(dom.ctrl, [(dom.ctrl[0] + dom.tip[0]) / 2 - 12, dom.tip[1] + 22], [dom.tip[0] - 54, dom.tip[1] + 2], 4.5, 1.4),
+        d: createTaperedBoughPath(dom.ctrl, [(dom.ctrl[0] + dom.tip[0]) / 2 - 14, dom.tip[1] + 24], [dom.tip[0] - 58, dom.tip[1] + 4], 4.8, 1.4),
         class: "limb-bough-filled"
       });
 
       const twigRight = svgEl("path", {
-        d: createTaperedBoughPath(dom.ctrl, [(dom.ctrl[0] + dom.tip[0]) / 2 + 12, dom.tip[1] + 22], [dom.tip[0] + 54, dom.tip[1] + 2], 4.5, 1.4),
+        d: createTaperedBoughPath(dom.ctrl, [(dom.ctrl[0] + dom.tip[0]) / 2 + 14, dom.tip[1] + 24], [dom.tip[0] + 58, dom.tip[1] + 4], 4.8, 1.4),
         class: "limb-bough-filled"
       });
 
-      // Multi-layered ruffled botanical foliage crown + edge leaves
+      const twigTop = svgEl("path", {
+        d: createTaperedBoughPath(c2, [(c2[0] + dom.tip[0]) / 2, dom.tip[1] - 12], [dom.tip[0] + 6, dom.tip[1] - 38], 3.8, 1.2),
+        class: "limb-bough-filled"
+      });
+
+      // Deterministic PRNG for organic individual leaves
+      let seed = dom.label.split("").reduce((a, ch) => a + ch.charCodeAt(0) * 17, 42);
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+
+      // Multi-layered botanical foliage crown (45 individual overlapping leaves)
       const crown = svgEl("g", { class: "foliage-crown" });
       const [cx, cy] = dom.tip;
 
-      // Ruffled outer foliage silhouette (deep shadow layer)
-      const deepSilhouette = svgEl("path", {
-        d: `M${cx - 88},${cy + 8} C${cx - 98},${cy - 22} ${cx - 64},${cy - 52} ${cx - 28},${cy - 44} C${cx - 10},${cy - 68} ${cx + 28},${cy - 64} ${cx + 42},${cy - 42} C${cx + 80},${cy - 48} ${cx + 102},${cy - 14} ${cx + 86},${cy + 14} C${cx + 76},${cy + 42} ${cx + 32},${cy + 48} ${cx},${cy + 40} C${cx - 38},${cy + 50} ${cx - 78},${cy + 36} ${cx - 88},${cy + 8} Z`,
-        class: "foliage-lobe-deep"
+      // Soft base foliage shadow
+      crown.appendChild(
+        svgEl("ellipse", { cx, cy: cy + 6, rx: 78, ry: 40, class: "foliage-lobe-deep", opacity: "0.72" })
+      );
+
+      const leafTiers = [
+        { count: 16, cls: "canopy-leaf-shadow", yBias: 10, rx: 86, ry: 42, scaleMin: 1.05, scaleMax: 1.45 },
+        { count: 16, cls: "canopy-leaf-mid", yBias: -2, rx: 78, ry: 38, scaleMin: 0.95, scaleMax: 1.35 },
+        { count: 14, cls: "canopy-leaf-sun", yBias: -14, rx: 66, ry: 30, scaleMin: 0.85, scaleMax: 1.2 }
+      ];
+
+      leafTiers.forEach((tier) => {
+        for (let li = 0; li < tier.count; li += 1) {
+          const ang = (li / tier.count) * Math.PI * 2 + (rand() - 0.5) * 0.45;
+          const dist = 0.35 + rand() * 0.65;
+          const lx = cx + Math.cos(ang) * tier.rx * dist;
+          const ly = cy + tier.yBias + Math.sin(ang) * tier.ry * dist;
+          const deg = (ang * 180) / Math.PI + (rand() - 0.5) * 35;
+          const sc = tier.scaleMin + rand() * (tier.scaleMax - tier.scaleMin);
+          crown.appendChild(
+            svgEl("path", {
+              d: "M0,0 C9,-11 24,-11 32,0 C24,11 9,11 0,0 Z",
+              class: tier.cls,
+              transform: `translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${deg.toFixed(1)}) scale(${sc.toFixed(2)})`
+            })
+          );
+        }
       });
-      crown.appendChild(deepSilhouette);
 
-      // Sunlit mid & top foliage lobes
-      const brightSilhouette = svgEl("path", {
-        d: `M${cx - 68},${cy - 4} C${cx - 74},${cy - 28} ${cx - 44},${cy - 46} ${cx - 18},${cy - 36} C${cx - 2},${cy - 56} ${cx + 26},${cy - 52} ${cx + 34},${cy - 34} C${cx + 62},${cy - 38} ${cx + 76},${cy - 12} ${cx + 64},${cy + 8} C${cx + 42},${cy + 26} ${cx + 10},${cy + 24} ${cx - 8},${cy + 22} C${cx - 36},${cy + 28} ${cx - 62},${cy + 16} ${cx - 68},${cy - 4} Z`,
-        class: "foliage-lobe-bright"
-      });
-      crown.appendChild(brightSilhouette);
-
-      // Individual pointed leaves fanning around the outer rim of the crown
-      for (let li = 0; li < 12; li += 1) {
-        const ang = (li / 12) * Math.PI * 2;
-        const lx = cx + Math.cos(ang) * 78;
-        const ly = cy + Math.sin(ang) * 40;
-        const deg = (ang * 180) / Math.PI;
-        crown.appendChild(
-          svgEl("path", {
-            d: "M0,0 C7,-8 18,-8 25,0 C18,8 7,8 0,0 Z",
-            class: "foliage-edge-leaf",
-            transform: `translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${deg.toFixed(1)})`
-          })
-        );
-      }
-
-      // Subtle glowing blossoms / fruit accents on the crown
+      // Subtle glowing blossoms / sunlit buds
       [
-        [cx - 50, cy - 14, 3.2],
-        [cx + 48, cy - 16, 2.8],
-        [cx + 6, cy - 42, 3.4]
+        [cx - 48, cy - 14, 3],
+        [cx + 46, cy - 16, 2.8],
+        [cx + 4, cy - 42, 3.2]
       ].forEach(([bx, by, r]) => {
         crown.appendChild(
           svgEl("circle", { cx: bx, cy: by, r, class: "foliage-blossom" })
@@ -1313,7 +1326,7 @@
         `${dom.items.length} ${dom.items.length === 1 ? "item" : "items"}`
       );
 
-      sway.append(bough, boughRidge, twigLeft, twigRight, crown, labelBg, titleText, countText);
+      sway.append(bough, boughRidge, twigLeft, twigRight, twigTop, crown, labelBg, titleText, countText);
       g.appendChild(sway);
 
       g.addEventListener("click", () => zoomToDomain(dom.id));
