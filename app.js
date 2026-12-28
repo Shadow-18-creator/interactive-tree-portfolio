@@ -870,6 +870,10 @@
     }
 
     function frame() {
+      if (document.hidden || (document.body.classList.contains("tree-mode") && window.innerWidth >= 900)) {
+        setTimeout(() => requestAnimationFrame(frame), 300);
+        return;
+      }
       ctx.clearRect(0, 0, w, h);
       if (!isDragging) {
         rotX += velX;
@@ -1217,8 +1221,7 @@
       const c2 = dom.ctrl2 || dom.ctrl;
       const bough = svgEl("path", {
         d: createTaperedBoughPath(dom.joint, dom.ctrl, dom.tip, isPrimary ? 15 : 11, 3.2, c2),
-        class: "limb-bough-filled",
-        filter: "url(#bark-grain)"
+        class: "limb-bough-filled"
       });
 
       const boughRidge = svgEl("path", {
@@ -1271,9 +1274,9 @@
       );
 
       const leafTiers = [
-        { count: 16, cls: "canopy-leaf-shadow", yBias: 10, rx: 86, ry: 42, scaleMin: 1.05, scaleMax: 1.45 },
-        { count: 16, cls: "canopy-leaf-mid", yBias: -2, rx: 78, ry: 38, scaleMin: 0.95, scaleMax: 1.35 },
-        { count: 14, cls: "canopy-leaf-sun", yBias: -14, rx: 66, ry: 30, scaleMin: 0.85, scaleMax: 1.2 }
+        { count: 9, cls: "canopy-leaf-shadow", yBias: 10, rx: 84, ry: 40, scaleMin: 1.15, scaleMax: 1.55 },
+        { count: 9, cls: "canopy-leaf-mid", yBias: -2, rx: 76, ry: 36, scaleMin: 1.05, scaleMax: 1.45 },
+        { count: 7, cls: "canopy-leaf-sun", yBias: -14, rx: 64, ry: 28, scaleMin: 0.95, scaleMax: 1.3 }
       ];
 
       leafTiers.forEach((tier) => {
@@ -1775,28 +1778,28 @@
     resize();
     window.addEventListener("resize", resize);
 
-    const leaves = Array.from({ length: 28 }, () => ({
+    const leaves = Array.from({ length: 16 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       size: 6 + Math.random() * 6,
-      speedY: 0.45 + Math.random() * 0.75,
-      speedX: 0.25 + Math.random() * 0.45,
+      speedY: 0.85 + Math.random() * 1.15,
+      speedX: 0.45 + Math.random() * 0.75,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2
     }));
 
-    const stars = Array.from({ length: 42 }, () => ({
+    const stars = Array.from({ length: 24 }, () => ({
       x: Math.random(),
       y: Math.random() * 0.65,
       r: 0.8 + Math.random() * 1.4,
       twinkle: Math.random() * Math.PI * 2
     }));
 
-    const clouds = Array.from({ length: 5 }, (_, idx) => ({
-      x: (idx * canvas.width) / 4,
+    const clouds = Array.from({ length: 4 }, (_, idx) => ({
+      x: (idx * canvas.width) / 3.2,
       y: 45 + (idx % 3) * 58,
-      scale: 0.75 + (idx % 3) * 0.28,
-      speed: 0.14 + (idx % 3) * 0.08
+      scale: 0.78 + (idx % 3) * 0.24,
+      speed: 0.28 + (idx % 3) * 0.14
     }));
 
     function drawCloud(c) {
@@ -1814,7 +1817,18 @@
       ctx.restore();
     }
 
-    function draw() {
+    let lastTick = 0;
+    function draw(now = 0) {
+      if (document.hidden || document.body.classList.contains("classic-mode") || window.innerWidth < 900) {
+        setTimeout(() => requestAnimationFrame(draw), 300);
+        return;
+      }
+      if (now - lastTick < 32) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      lastTick = now;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const isDark = document.documentElement.getAttribute("data-theme") !== "light";
 

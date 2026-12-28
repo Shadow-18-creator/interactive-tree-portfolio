@@ -1051,7 +1051,6 @@ code {
   stroke: url(#root-glow-grad);
   stroke-width: 4.5;
   stroke-linecap: round;
-  filter: url(#glow-soft);
   animation: rootPulse 2.4s ease-in-out infinite;
 }
 
@@ -1149,7 +1148,7 @@ code {
 }
 
 .canopy-limb:hover .limb-bough-filled {
-  filter: url(#glow-soft);
+  filter: brightness(1.12);
 }
 
 .bough-highlight {
@@ -1182,11 +1181,10 @@ code {
 }
 
 .canopy-limb:hover .limb-bough {
-  filter: url(#glow-soft);
+  filter: brightness(1.12);
 }
 
 .foliage-crown {
-  filter: url(#foliage-shadow);
   transition: transform 0.25s ease;
 }
 
@@ -1374,7 +1372,7 @@ code {
 /* Layer 3: Glassmorphic HUD */
 .glass-panel {
   background: var(--glass-bg);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -1977,8 +1975,7 @@ code {
    Realistic Botanical Tree Enhancements
    ========================================================= */
 .tree-cast-shadow {
-  fill: rgba(5, 46, 22, 0.24);
-  filter: blur(8px);
+  fill: rgba(5, 46, 22, 0.16);
 }
 
 .bark-crack {
@@ -2016,4 +2013,18 @@ code {
 
 .canopy-limb:hover .canopy-leaf-sun {
   filter: brightness(1.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limb-sway,
+  .limb-sway-alt,
+  .aerial-vine,
+  .grass-blade,
+  .sun-rays,
+  .root-tendril,
+  .root-pulse-circle,
+  .contact-float,
+  .contact-float-item {
+    animation: none !important;
+  }
 }
