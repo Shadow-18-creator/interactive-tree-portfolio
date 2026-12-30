@@ -179,3 +179,19 @@ test("computeSmartBranchLayout() adapts branch length to leaf count without over
     }
   }
 });
+
+test("SEO assets (robots.txt, sitemap.xml, meta tags, Open Graph, JSON-LD) are present", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const robots = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
+  const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+
+  assert.ok(robots.includes("User-agent: *") && robots.includes("Sitemap:"));
+  assert.ok(sitemap.includes("<urlset") && sitemap.includes("Devansh_Sharma_Resume.pdf"));
+  assert.ok(fs.existsSync(path.join(ROOT, "assets", "favicon.svg")));
+  assert.ok(fs.existsSync(path.join(ROOT, "assets", "og-card.svg")));
+  assert.ok(html.includes('name="description"'));
+  assert.ok(html.includes('rel="canonical"'));
+  assert.ok(html.includes('property="og:image"'));
+  assert.ok(html.includes('name="twitter:card"'));
+  assert.ok(html.includes('application/ld+json'));
+});
