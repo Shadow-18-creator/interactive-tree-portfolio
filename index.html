@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 </head>
 <body>
   <!-- Sticky Navigation -->
@@ -72,9 +72,10 @@
     <!-- Layer 1: Ambient Sky & Falling Leaves Canvas -->
     <canvas id="sky-canvas" class="sky-canvas" aria-hidden="true"></canvas>
 
-    <!-- Layer 2: Interactive Living Tree SVG -->
+    <!-- Layer 2: Cinematic 3D-Shaded Tree Canvas + Interactive SVG Overlay -->
     <div class="tree-camera-wrap" id="tree-camera-wrap">
       <div class="tree-camera" id="tree-camera">
+        <canvas id="cinematic-tree-canvas" class="cinematic-tree-canvas" width="1200" height="760" aria-hidden="true"></canvas>
         <svg id="living-tree" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive Portfolio Tree">
           <defs>
             <!-- 3D Cylindrical Bark Gradient -->
@@ -494,8 +495,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=21"></script>
-  <script src="core.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="data.js?v=22"></script>
+  <script src="core.js?v=22"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

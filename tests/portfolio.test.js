@@ -126,7 +126,8 @@ test("HTML & CSS include responsive breakpoints, resize controls, and Tree/Class
   const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
   const js = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
 
-  assert.ok(html.includes('src="core.js?v=21"'));
+  assert.ok(html.includes('src="core.js?v=22"'));
+  assert.ok(html.includes('id="cinematic-tree-canvas"'));
   assert.ok(html.includes('id="search-modal"'));
   assert.ok(html.includes('id="view-toggle-btn"'));
   assert.ok(html.includes('id="tree-stage"'));
@@ -137,4 +138,5 @@ test("HTML & CSS include responsive breakpoints, resize controls, and Tree/Class
   assert.ok(css.includes("@media (max-width: 640px)"));
   assert.ok(css.includes("@media (max-height: 680px)"));
   assert.ok(js.includes('window.addEventListener("resize"'));
+  assert.ok(js.includes("renderCinematicTree"));
 });

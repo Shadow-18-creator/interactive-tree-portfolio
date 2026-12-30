@@ -1007,51 +1007,18 @@
         class: "limb-bough-filled"
       });
 
-      // Deterministic PRNG for organic individual leaves
-      let seed = dom.label.split("").reduce((a, ch) => a + ch.charCodeAt(0) * 17, 42);
-      const rand = () => {
-        seed = (seed * 1664525 + 1013904223) % 4294967296;
-        return seed / 4294967296;
-      };
-
-      // Multi-layered botanical foliage crown (45 individual overlapping leaves)
+      // Lightweight SVG canopy glow + 3 accent leaves (heavy 1000+ leaf detail is rendered on #cinematic-tree-canvas)
       const crown = svgEl("g", { class: "foliage-crown" });
       const [cx, cy] = dom.tip;
 
-      // Soft base foliage shadow
       crown.appendChild(
-        svgEl("ellipse", { cx, cy: cy + 6, rx: 78, ry: 40, class: "foliage-lobe-deep", opacity: "0.72" })
+        svgEl("ellipse", { cx, cy, rx: 74, ry: 34, class: "foliage-lobe-deep", opacity: "0.18" })
       );
 
-      const leafTiers = [
-        { count: 9, cls: "canopy-leaf-shadow", yBias: 10, rx: 84, ry: 40, scaleMin: 1.15, scaleMax: 1.55 },
-        { count: 9, cls: "canopy-leaf-mid", yBias: -2, rx: 76, ry: 36, scaleMin: 1.05, scaleMax: 1.45 },
-        { count: 7, cls: "canopy-leaf-sun", yBias: -14, rx: 64, ry: 28, scaleMin: 0.95, scaleMax: 1.3 }
-      ];
-
-      leafTiers.forEach((tier) => {
-        for (let li = 0; li < tier.count; li += 1) {
-          const ang = (li / tier.count) * Math.PI * 2 + (rand() - 0.5) * 0.45;
-          const dist = 0.35 + rand() * 0.65;
-          const lx = cx + Math.cos(ang) * tier.rx * dist;
-          const ly = cy + tier.yBias + Math.sin(ang) * tier.ry * dist;
-          const deg = (ang * 180) / Math.PI + (rand() - 0.5) * 35;
-          const sc = tier.scaleMin + rand() * (tier.scaleMax - tier.scaleMin);
-          crown.appendChild(
-            svgEl("path", {
-              d: "M0,0 C9,-11 24,-11 32,0 C24,11 9,11 0,0 Z",
-              class: tier.cls,
-              transform: `translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${deg.toFixed(1)}) scale(${sc.toFixed(2)})`
-            })
-          );
-        }
-      });
-
-      // Subtle glowing blossoms / sunlit buds
       [
-        [cx - 48, cy - 14, 3],
-        [cx + 46, cy - 16, 2.8],
-        [cx + 4, cy - 42, 3.2]
+        [cx - 54, cy - 12, 3],
+        [cx + 52, cy - 14, 2.8],
+        [cx + 4, cy - 38, 3.2]
       ].forEach(([bx, by, r]) => {
         crown.appendChild(
           svgEl("circle", { cx: bx, cy: by, r, class: "foliage-blossom" })
@@ -1670,6 +1637,208 @@
     document.documentElement.setAttribute("data-theme", theme);
     document.getElementById("theme-icon").textContent = theme === "dark" ? "☀️" : "🌙";
     localStorage.setItem(THEME_KEY, theme);
+    renderCinematicTree();
+  }
+
+  /* =========================================================
+     Cinematic 3D-Shaded Recursive Fractal Tree Renderer
+     ========================================================= */
+  function renderCinematicTree() {
+    const canvas = document.getElementById("cinematic-tree-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = 1200;
+    const H = 760;
+    const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Deterministic PRNG for consistent cinematic forest & foliage
+    let seed = 18062026;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    // 1. Volumetric God-Rays / Moonlight Shafts
+    ctx.save();
+    const rayColor = isDark ? "199, 210, 254" : "254, 240, 138";
+    const rayAlpha = isDark ? 0.055 : 0.16;
+    [
+      [120, 40, 480, 720, 150],
+      [150, 60, 720, 720, 190],
+      [180, 80, 980, 710, 140]
+    ].forEach(([sx, sy, ex, ey, spread]) => {
+      const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+      grad.addColorStop(0, `rgba(${rayColor}, ${rayAlpha})`);
+      grad.addColorStop(0.65, `rgba(${rayColor}, ${(rayAlpha * 0.4).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${rayColor}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(sx - 30, sy);
+      ctx.lineTo(sx + 50, sy);
+      ctx.lineTo(ex + spread, ey);
+      ctx.lineTo(ex - spread, ey);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // 2. Atmospheric Mid-Ground Forest Silhouettes (Depth-of-Field Framing)
+    ctx.save();
+    ctx.fillStyle = isDark ? "rgba(6, 40, 32, 0.42)" : "rgba(21, 128, 61, 0.22)";
+    [
+      [85, 680, 18, 290],
+      [155, 675, 14, 240],
+      [1045, 675, 16, 260],
+      [1115, 682, 22, 310]
+    ].forEach(([tx, ty, w, h]) => {
+      ctx.beginPath();
+      ctx.moveTo(tx - w, ty);
+      ctx.quadraticCurveTo(tx - w * 0.4, ty - h * 0.5, tx - w * 0.25, ty - h);
+      ctx.lineTo(tx + w * 0.25, ty - h);
+      ctx.quadraticCurveTo(tx + w * 0.4, ty - h * 0.5, tx + w, ty);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(tx, ty - h, 85, 0, Math.PI * 2);
+      ctx.arc(tx - 45, ty - h + 25, 62, 0, Math.PI * 2);
+      ctx.arc(tx + 45, ty - h + 25, 62, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Helper: Draw a 3D cylindrically-shaded organic bark segment
+    function drawShadedSegment(x1, y1, x2, y2, w1, w2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const mx = (x1 + x2) / 2 + nx * (rand() - 0.5) * len * 0.14;
+      const my = (y1 + y2) / 2 + ny * (rand() - 0.5) * len * 0.14;
+
+      const grad = ctx.createLinearGradient(
+        x1 - nx * w1,
+        y1 - ny * w1,
+        x1 + nx * w1,
+        y1 + ny * w1
+      );
+      if (isDark) {
+        grad.addColorStop(0, "#1f1510");
+        grad.addColorStop(0.35, "#3e271c");
+        grad.addColorStop(0.65, "#5c3d2e");
+        grad.addColorStop(1, "#180f0b");
+      } else {
+        grad.addColorStop(0, "#432818");
+        grad.addColorStop(0.32, "#7f5539");
+        grad.addColorStop(0.62, "#c89f78");
+        grad.addColorStop(0.85, "#6f452c");
+        grad.addColorStop(1, "#3b2114");
+      }
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(x1 + nx * w1, y1 + ny * w1);
+      ctx.quadraticCurveTo(mx + nx * ((w1 + w2) / 2), my + ny * ((w1 + w2) / 2), x2 + nx * w2, y2 + ny * w2);
+      ctx.lineTo(x2 - nx * w2, y2 - ny * w2);
+      ctx.quadraticCurveTo(mx - nx * ((w1 + w2) / 2), my - ny * ((w1 + w2) / 2), x1 - nx * w1, y1 - ny * w1);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    const leafClusterQueue = [];
+
+    function growFractalLimb(x, y, angle, length, width, depth) {
+      const endX = x + Math.cos(angle) * length;
+      const endY = y + Math.sin(angle) * length;
+      const nextW = Math.max(1.2, width * 0.68);
+      drawShadedSegment(x, y, endX, endY, width, nextW);
+
+      if (depth <= 1) {
+        leafClusterQueue.push({ x: endX, y: endY, r: 24 + rand() * 22 });
+        return;
+      }
+
+      if (depth <= 3) {
+        leafClusterQueue.push({ x: endX, y: endY, r: 18 + rand() * 16 });
+      }
+
+      const spread = 0.38 + rand() * 0.22;
+      growFractalLimb(endX, endY, angle - spread, length * (0.72 + rand() * 0.1), nextW, depth - 1);
+      growFractalLimb(endX, endY, angle + spread, length * (0.72 + rand() * 0.1), nextW, depth - 1);
+      if (depth >= 3 && rand() > 0.45) {
+        growFractalLimb(endX, endY, angle + (rand() - 0.5) * 0.2, length * 0.66, nextW * 0.85, depth - 2);
+      }
+    }
+
+    // 3. Recursive 3D Fractal Canopy Limbs branching from the 7 domain boughs
+    const domains = getTreeDomains(state);
+    domains.forEach((dom) => {
+      const dx = dom.tip[0] - dom.joint[0];
+      const dy = dom.tip[1] - dom.joint[1];
+      const baseAngle = Math.atan2(dy, dx);
+      growFractalLimb(dom.tip[0], dom.tip[1], baseAngle - 0.35, 58, 5.5, 4);
+      growFractalLimb(dom.tip[0], dom.tip[1], baseAngle + 0.35, 58, 5.5, 4);
+      growFractalLimb(dom.tip[0], dom.tip[1], baseAngle, 64, 6.0, 4);
+    });
+
+    // Extra lush crown clusters around each domain tip
+    domains.forEach((dom) => {
+      for (let i = 0; i < 9; i += 1) {
+        const ang = (i / 9) * Math.PI * 2;
+        leafClusterQueue.push({
+          x: dom.tip[0] + Math.cos(ang) * (35 + rand() * 48),
+          y: dom.tip[1] + Math.sin(ang) * (18 + rand() * 28),
+          r: 22 + rand() * 20
+        });
+      }
+    });
+
+    // 4. Render 3-Tier Shaded Botanical Leaves (Shadow -> Mid -> Sunlit Rim)
+    const tiers = isDark
+      ? [
+          { fill: "rgba(4, 47, 46, 0.85)", count: 5, dy: 8 },
+          { fill: "rgba(16, 185, 129, 0.55)", count: 4, dy: 0 },
+          { fill: "rgba(110, 231, 183, 0.42)", count: 3, dy: -8 }
+        ]
+      : [
+          { fill: "rgba(5, 46, 22, 0.78)", count: 5, dy: 8 },
+          { fill: "rgba(21, 128, 61, 0.82)", count: 4, dy: 0 },
+          { fill: "rgba(163, 230, 53, 0.76)", count: 3, dy: -9 }
+        ];
+
+    tiers.forEach((tier) => {
+      ctx.fillStyle = tier.fill;
+      leafClusterQueue.forEach((c) => {
+        for (let i = 0; i < tier.count; i += 1) {
+          const lx = c.x + (rand() - 0.5) * c.r * 1.45;
+          const ly = c.y + tier.dy + (rand() - 0.5) * c.r * 0.95;
+          const rot = rand() * Math.PI * 2;
+          const ls = 5.5 + rand() * 5.5;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.moveTo(-ls, 0);
+          ctx.quadraticCurveTo(0, -ls * 0.68, ls, 0);
+          ctx.quadraticCurveTo(0, ls * 0.68, -ls, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+    });
+
+    // 5. Dappled Golden Sunlight Speckles in Canopy
+    ctx.fillStyle = isDark ? "rgba(167, 243, 208, 0.35)" : "rgba(254, 240, 138, 0.48)";
+    for (let i = 0; i < 45; i += 1) {
+      const c = leafClusterQueue[Math.floor(rand() * leafClusterQueue.length)];
+      if (!c) continue;
+      ctx.beginPath();
+      ctx.arc(c.x + (rand() - 0.5) * 40, c.y - 10 + (rand() - 0.5) * 26, 1.5 + rand() * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   /* Event Wiring */
@@ -2080,6 +2249,7 @@
   initTheme();
   initViewMode();
   renderAll();
+  renderCinematicTree();
   initHero3D();
   initSkyCanvas();
   loadFromServerStorage();
