@@ -126,7 +126,7 @@ test("HTML & CSS include responsive breakpoints, resize controls, and Tree/Class
   const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
   const js = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
 
-  assert.ok(html.includes('src="core.js?v=22"'));
+  assert.ok(html.includes('src="core.js?v=23"'));
   assert.ok(html.includes('id="cinematic-tree-canvas"'));
   assert.ok(html.includes('id="search-modal"'));
   assert.ok(html.includes('id="view-toggle-btn"'));
@@ -139,4 +139,43 @@ test("HTML & CSS include responsive breakpoints, resize controls, and Tree/Class
   assert.ok(css.includes("@media (max-height: 680px)"));
   assert.ok(js.includes('window.addEventListener("resize"'));
   assert.ok(js.includes("renderCinematicTree"));
+  assert.ok(js.includes("computeSmartBranchLayout"));
+});
+
+test("computeSmartBranchLayout() adapts branch length to leaf count without overlapping pills", () => {
+  const shortDom = {
+    tip: [600, 200],
+    baseAngle: -90,
+    items: [{ id: "a", title: "One", leaves: ["Tag1"] }]
+  };
+  const longDom = {
+    tip: [600, 200],
+    baseAngle: -90,
+    items: [
+      { id: "b", title: "Many", leaves: ["Python", "TypeScript", "SQL", "FastAPI", "React", "Docker", "PostgreSQL"] }
+    ]
+  };
+
+  const shortLayout = core.computeSmartBranchLayout(shortDom);
+  const longLayout = core.computeSmartBranchLayout(longDom);
+  assert.ok(
+    longLayout.branches[0].branchLength > shortLayout.branches[0].branchLength,
+    "Branch with 7 leaves should be longer than branch with 1 leaf"
+  );
+
+  // Verify no two leaf pills on the same branch overlap
+  const pills = longLayout.branches[0].leafPlacements.map((lp) => ({
+    x1: lp.lx + lp.pillX,
+    y1: lp.ly + lp.pillY,
+    x2: lp.lx + lp.pillX + lp.pillW,
+    y2: lp.ly + lp.pillY + 18
+  }));
+  for (let i = 0; i < pills.length; i += 1) {
+    for (let j = i + 1; j < pills.length; j += 1) {
+      const a = pills[i];
+      const b = pills[j];
+      const overlaps = a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+      assert.equal(overlaps, false, `Leaf pills ${i} and ${j} overlapped`);
+    }
+  }
 });

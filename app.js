@@ -88,10 +88,10 @@
     safeUrl,
     splitCsv,
     getLeafKeyword,
-    quadBezierPoint,
     createTaperedBoughPath,
     getTreeDomains,
-    filterSearchItems
+    filterSearchItems,
+    computeSmartBranchLayout
   } = window.PortfolioCore;
 
   function renderAll() {
@@ -1086,61 +1086,28 @@
 
   function renderBranchesForDomain(dom) {
     const layer = document.getElementById("dynamic-branches-layer");
-    if (!layer) return { focusX: dom.tip[0], focusY: dom.tip[1] };
+    if (!layer) return { focusX: dom.tip[0], focusY: dom.tip[1], boxW: 240, boxH: 180 };
     layer.innerHTML = "";
 
-    const items = dom.items || [];
-    const n = items.length;
-    if (!n) return { focusX: dom.tip[0], focusY: dom.tip[1] };
+    const layout = computeSmartBranchLayout(dom);
+    if (!layout.branches.length) {
+      return { focusX: layout.focusX, focusY: layout.focusY, boxW: layout.boxW, boxH: layout.boxH };
+    }
 
-    const spread = 132;
-    const branchLength = 275;
-    let minX = dom.tip[0] - 90;
-    let maxX = dom.tip[0] + 90;
-    let minY = dom.tip[1] - 70;
-    let maxY = dom.tip[1] + 70;
-
-    items.forEach((item, i) => {
-      const offsetAngle = n === 1 ? 0 : -spread / 2 + (spread / (n - 1)) * i;
-      const rad = ((dom.baseAngle + offsetAngle) * Math.PI) / 180;
-      const perpRad = rad + Math.PI / 2;
-
-      const start = dom.tip;
-      const end = [
-        start[0] + Math.cos(rad) * branchLength,
-        start[1] + Math.sin(rad) * branchLength
-      ];
-      minX = Math.min(minX, end[0] - 115);
-      maxX = Math.max(maxX, end[0] + 115);
-      minY = Math.min(minY, end[1] - 55);
-      maxY = Math.max(maxY, end[1] + 55);
-
-      const curveSign = i % 2 === 0 ? 1 : -1;
-      const ctrl = [
-        (start[0] + end[0]) / 2 + Math.cos(perpRad) * 32 * curveSign,
-        (start[1] + end[1]) / 2 + Math.sin(perpRad) * 32 * curveSign
-      ];
-
+    layout.branches.forEach(({ item, index: i, branchLength, start, ctrl, end, leafPlacements }) => {
+      const dashLen = Math.ceil(branchLength + 80);
       const path = svgEl("path", {
         d: `M${start[0]},${start[1]} Q${ctrl[0].toFixed(1)},${ctrl[1].toFixed(1)} ${end[0].toFixed(1)},${end[1].toFixed(1)}`,
         class: "proc-branch",
-        "stroke-dasharray": "460",
-        "stroke-dashoffset": "460",
+        "stroke-dasharray": String(dashLen),
+        "stroke-dashoffset": String(dashLen),
         style: `animation-delay: ${i * 60}ms;`
       });
       path.addEventListener("click", () => openDetailModal(item, dom.label));
       layer.appendChild(path);
 
-      // Leaves along the outer 65% of the branch curve (plenty of space, no center crowding)
-      const leaves = (item.leaves || []).slice(0, 6);
-      leaves.forEach((leafText, lIdx) => {
-        const t = leaves.length === 1
-          ? 0.58
-          : 0.34 + (0.46 * lIdx) / (leaves.length - 1);
-        const [bx, by] = quadBezierPoint(start, ctrl, end, t);
-        const side = lIdx % 2 === 0 ? 1 : -1;
-        const lx = bx + Math.cos(perpRad) * 16 * side;
-        const ly = by + Math.sin(perpRad) * 16 * side;
+      // Smart-spaced leaves along the branch curve
+      leafPlacements.forEach(({ shortLeaf, lx, ly, side, pillW, pillX, pillY }, lIdx) => {
         const leafGroup = svgEl("g", {
           class: "leaf-node",
           transform: `translate(${lx.toFixed(1)}, ${ly.toFixed(1)})`
@@ -1163,11 +1130,6 @@
           class: "leaf-vein",
           transform: leafRot
         });
-
-        const shortLeaf = leafText.length > 18 ? `${leafText.slice(0, 17)}…` : leafText;
-        const pillW = Math.max(48, shortLeaf.length * 6.4 + 14);
-        const pillX = side > 0 ? 12 : -pillW - 12;
-        const pillY = side > 0 ? -20 : 6;
 
         const leafBg = svgEl("rect", {
           x: pillX,
@@ -1255,10 +1217,10 @@
     });
 
     return {
-      focusX: (minX + maxX) / 2,
-      focusY: (minY + maxY) / 2,
-      boxW: maxX - minX,
-      boxH: maxY - minY
+      focusX: layout.focusX,
+      focusY: layout.focusY,
+      boxW: layout.boxW,
+      boxH: layout.boxH
     };
   }
 

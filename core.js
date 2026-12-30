@@ -324,6 +324,111 @@
     return matches;
   }
 
+  function computeSmartBranchLayout(dom) {
+    const items = dom?.items || [];
+    const n = items.length;
+    if (!n) {
+      return {
+        branches: [],
+        spread: 0,
+        focusX: dom?.tip?.[0] ?? 600,
+        focusY: dom?.tip?.[1] ?? 300,
+        boxW: 240,
+        boxH: 180
+      };
+    }
+
+    const spread =
+      n === 1 ? 0 : n === 2 ? 78 : n === 3 ? 124 : Math.min(168, 120 + (n - 3) * 20);
+
+    const start = dom.tip;
+    let minX = start[0] - 90;
+    let maxX = start[0] + 90;
+    let minY = start[1] - 60;
+    let maxY = start[1] + 60;
+
+    const branches = items.map((item, i) => {
+      const leaves = item.leaves || [];
+      const leafCount = leaves.length;
+
+      // Smart adaptive length: short when few leaves, longer when many skills/tech tags
+      const stagger = n >= 3 && i % 2 === 1 ? 56 : 0;
+      const branchLength = Math.min(460, 145 + leafCount * 38 + stagger);
+
+      const offsetAngle = n === 1 ? 0 : -spread / 2 + (spread / (n - 1)) * i;
+      const rad = ((dom.baseAngle + offsetAngle) * Math.PI) / 180;
+      const perpRad = rad + Math.PI / 2;
+
+      const end = [
+        start[0] + Math.cos(rad) * branchLength,
+        start[1] + Math.sin(rad) * branchLength
+      ];
+
+      const curveSign = i % 2 === 0 ? 1 : -1;
+      const ctrl = [
+        (start[0] + end[0]) / 2 + Math.cos(perpRad) * 28 * curveSign,
+        (start[1] + end[1]) / 2 + Math.sin(perpRad) * 28 * curveSign
+      ];
+
+      minX = Math.min(minX, end[0] - 110);
+      maxX = Math.max(maxX, end[0] + 110);
+      minY = Math.min(minY, end[1] - 50);
+      maxY = Math.max(maxY, end[1] + 50);
+
+      const leafPlacements = leaves.map((leafText, lIdx) => {
+        const t =
+          leafCount === 1 ? 0.56 : 0.34 + (0.45 * lIdx) / (leafCount - 1);
+        const [bx, by] = quadBezierPoint(start, ctrl, end, t);
+        const side = lIdx % 2 === 0 ? 1 : -1;
+        const perpDist = 18;
+        const lx = bx + Math.cos(perpRad) * perpDist * side;
+        const ly = by + Math.sin(perpRad) * perpDist * side;
+
+        const shortLeaf = leafText.length > 18 ? `${leafText.slice(0, 17)}…` : leafText;
+        const pillW = Math.max(48, shortLeaf.length * 6.4 + 14);
+        const dirX = Math.cos(perpRad) * side;
+        const placeRight = Math.abs(dirX) >= 0.2 ? dirX > 0 : side > 0;
+        const pillX = placeRight ? 10 : -pillW - 10;
+        const pillY = side > 0 ? -19 : 5;
+
+        minX = Math.min(minX, lx + pillX);
+        maxX = Math.max(maxX, lx + pillX + pillW);
+        minY = Math.min(minY, ly + pillY);
+        maxY = Math.max(maxY, ly + pillY + 20);
+
+        return {
+          text: leafText,
+          shortLeaf,
+          lx,
+          ly,
+          side,
+          pillW,
+          pillX,
+          pillY
+        };
+      });
+
+      return {
+        item,
+        index: i,
+        branchLength,
+        start,
+        ctrl,
+        end,
+        leafPlacements
+      };
+    });
+
+    return {
+      branches,
+      spread,
+      focusX: (minX + maxX) / 2,
+      focusY: (minY + maxY) / 2,
+      boxW: maxX - minX,
+      boxH: maxY - minY
+    };
+  }
+
   return {
     esc,
     safeUrl,
@@ -332,6 +437,7 @@
     quadBezierPoint,
     createTaperedBoughPath,
     getTreeDomains,
-    filterSearchItems
+    filterSearchItems,
+    computeSmartBranchLayout
   };
 });
