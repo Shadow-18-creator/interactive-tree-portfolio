@@ -1098,6 +1098,10 @@
 
   function applyCameraTransform() {
     const camera = document.getElementById("tree-camera");
+    const resetLabel = document.getElementById("main-zoom-reset");
+    if (resetLabel) {
+      resetLabel.textContent = `${Math.round(camState.scale * 100)}%`;
+    }
     if (!camera) return;
     const isDefault =
       !activeTreeDomainId &&
@@ -1633,14 +1637,17 @@
     requestAnimationFrame(draw);
   }
 
+  let manualViewOverride = false;
+
   /* View Mode (Tree Mode on Desktop/Tablet, Classic List Default on Phones) */
   function initViewMode() {
     const saved = localStorage.getItem(VIEW_KEY);
+    if (saved) manualViewOverride = true;
     const defaultMode = window.innerWidth < 768 ? "classic" : "tree";
-    applyViewMode(saved || defaultMode);
+    applyViewMode(saved || defaultMode, false);
   }
 
-  function applyViewMode(mode) {
+  function applyViewMode(mode, persist = true) {
     const isClassic = mode === "classic";
     document.body.classList.toggle("classic-mode", isClassic);
     document.body.classList.toggle("tree-mode", !isClassic);
@@ -1648,7 +1655,9 @@
     if (btn) {
       btn.textContent = isClassic ? "🌳 Tree View" : "☰ Classic View";
     }
-    localStorage.setItem(VIEW_KEY, mode);
+    if (persist) {
+      localStorage.setItem(VIEW_KEY, mode);
+    }
   }
 
   /* Theme */
@@ -1667,8 +1676,9 @@
   const viewToggleBtn = document.getElementById("view-toggle-btn");
   if (viewToggleBtn) {
     viewToggleBtn.addEventListener("click", () => {
+      manualViewOverride = true;
       const isClassic = document.body.classList.contains("classic-mode");
-      applyViewMode(isClassic ? "tree" : "classic");
+      applyViewMode(isClassic ? "tree" : "classic", true);
     });
   }
 
@@ -1706,6 +1716,55 @@
     });
   }
 
+  const mainZoomInBtn = document.getElementById("main-zoom-in");
+  if (mainZoomInBtn) {
+    mainZoomInBtn.addEventListener("click", () => {
+      camState.scale = Math.min(2.2, +(camState.scale + 0.15).toFixed(2));
+      applyCameraTransform();
+    });
+  }
+
+  const mainZoomOutBtn = document.getElementById("main-zoom-out");
+  if (mainZoomOutBtn) {
+    mainZoomOutBtn.addEventListener("click", () => {
+      camState.scale = Math.max(0.55, +(camState.scale - 0.15).toFixed(2));
+      applyCameraTransform();
+    });
+  }
+
+  const mainZoomResetBtn = document.getElementById("main-zoom-reset");
+  if (mainZoomResetBtn) {
+    mainZoomResetBtn.addEventListener("click", () => {
+      if (activeTreeDomainId) {
+        camState.tx = camState.baseTx;
+        camState.ty = camState.baseTy;
+        camState.scale = camState.baseScale;
+      } else {
+        camState.tx = 0;
+        camState.ty = 0;
+        camState.scale = 1;
+      }
+      applyCameraTransform();
+    });
+  }
+
+  /* Live Window Resize Adaptation */
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window.innerWidth > 960) {
+        document.getElementById("nav-links")?.classList.remove("open");
+      }
+      if (!manualViewOverride) {
+        applyViewMode(window.innerWidth < 768 ? "classic" : "tree", false);
+      }
+      if (activeTreeDomainId) {
+        zoomToDomain(activeTreeDomainId);
+      }
+    }, 120);
+  });
+
   /* Pan & Scroll Navigation (Main Screen + Zoomed View) */
   const treeStageEl = document.getElementById("tree-stage");
   const cameraWrapEl = document.getElementById("tree-camera-wrap");
@@ -1717,8 +1776,13 @@
         if (e.target.closest(".zoom-branch-panel")) return;
         e.preventDefault();
         cameraEl.classList.add("panning");
-        camState.tx = Math.max(-1600, Math.min(1600, camState.tx - e.deltaX * 0.9));
-        camState.ty = Math.max(-1200, Math.min(1200, camState.ty - e.deltaY * 0.9));
+        if (e.ctrlKey || e.metaKey) {
+          const delta = e.deltaY < 0 ? 0.1 : -0.1;
+          camState.scale = Math.max(0.55, Math.min(2.2, +(camState.scale + delta).toFixed(2)));
+        } else {
+          camState.tx = Math.max(-1600, Math.min(1600, camState.tx - e.deltaX * 0.9));
+          camState.ty = Math.max(-1200, Math.min(1200, camState.ty - e.deltaY * 0.9));
+        }
         applyCameraTransform();
         clearTimeout(treeStageEl._wheelTimer);
         treeStageEl._wheelTimer = setTimeout(() => cameraEl.classList.remove("panning"), 120);

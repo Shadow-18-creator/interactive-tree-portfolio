@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
   <!-- Sticky Navigation -->
@@ -250,7 +250,13 @@
       <div class="zoom-panel-list" id="zoom-panel-list"></div>
     </aside>
 
-    <!-- Subtle Interaction Hint -->
+    <!-- Subtle Interaction Hint + Main Page Zoom Controls -->
+    <div class="tree-main-controls glass-panel" id="tree-main-controls" aria-label="Tree Zoom Controls">
+      <button class="btn btn-sm btn-outline" id="main-zoom-out" title="Zoom out">−</button>
+      <button class="btn btn-sm btn-outline" id="main-zoom-reset" title="Reset view & size">100%</button>
+      <button class="btn btn-sm btn-outline" id="main-zoom-in" title="Zoom in">+</button>
+    </div>
+
     <div class="tree-hint glass-panel" id="tree-hint">
       Click any canopy limb to zoom in • Drag or scroll anywhere to pan
     </div>
@@ -488,8 +494,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=20"></script>
-  <script src="core.js?v=20"></script>
-  <script src="app.js?v=20"></script>
+  <script src="data.js?v=21"></script>
+  <script src="core.js?v=21"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

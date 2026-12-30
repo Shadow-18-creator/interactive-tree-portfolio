@@ -121,15 +121,20 @@ test("portfolio-data.json, data.js, and static assets are in sync and exist on d
   });
 });
 
-test("HTML & CSS include responsive breakpoints and Tree/Classic dual-mode hooks", () => {
+test("HTML & CSS include responsive breakpoints, resize controls, and Tree/Classic dual-mode hooks", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+  const js = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
 
-  assert.ok(html.includes('src="core.js?v=20"'));
+  assert.ok(html.includes('src="core.js?v=21"'));
   assert.ok(html.includes('id="search-modal"'));
   assert.ok(html.includes('id="view-toggle-btn"'));
   assert.ok(html.includes('id="tree-stage"'));
+  assert.ok(html.includes('id="main-zoom-in"'));
+  assert.ok(html.includes('id="main-zoom-reset"'));
   assert.ok(css.includes("touch-action: none"));
   assert.ok(css.includes("@media (max-width: 960px)"));
   assert.ok(css.includes("@media (max-width: 640px)"));
+  assert.ok(css.includes("@media (max-height: 680px)"));
+  assert.ok(js.includes('window.addEventListener("resize"'));
 });
