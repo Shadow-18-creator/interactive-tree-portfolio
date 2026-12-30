@@ -960,37 +960,33 @@ code {
 }
 
 /* =========================================================
-   Interactive Tree Portfolio Stage (Desktop >= 900px)
+   Interactive Tree Portfolio Stage (Desktop, Tablet & Mobile)
    ========================================================= */
 .tree-stage {
   display: none;
   position: relative;
   width: 100vw;
   height: calc(100vh - 64px);
+  height: calc(100dvh - 64px);
   overflow: hidden;
+  contain: layout style;
   background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
 }
 
-@media (min-width: 900px) {
-  body.tree-mode {
-    overflow: hidden;
-    height: 100vh;
-  }
-  body.tree-mode .tree-stage {
-    display: block;
-  }
-  body.tree-mode #top,
-  body.tree-mode .footer,
-  body.tree-mode .nav-links,
-  body.tree-mode .contact-float {
-    display: none !important;
-  }
+body.tree-mode {
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
 }
-
-@media (max-width: 899px) {
-  .view-toggle-btn {
-    display: none;
-  }
+body.tree-mode .tree-stage {
+  display: block;
+}
+body.tree-mode #top,
+body.tree-mode .footer,
+body.tree-mode .nav-links,
+body.tree-mode .contact-float,
+body.tree-mode .mobile-menu-btn {
+  display: none !important;
 }
 
 .sky-canvas {
@@ -1009,6 +1005,7 @@ code {
   height: 100%;
   display: grid;
   place-items: center;
+  touch-action: none;
 }
 
 .tree-camera {
@@ -2026,5 +2023,139 @@ code {
   .contact-float,
   .contact-float-item {
     animation: none !important;
+  }
+}
+
+/* =========================================================
+   Multi-Device Responsive Refinements (Laptop, Tablet, Mobile)
+   ========================================================= */
+@media (max-width: 1200px) {
+  .nav-links {
+    gap: 0.75rem;
+    font-size: 0.85rem;
+  }
+  .sun-hero-card {
+    width: clamp(235px, 24vw, 310px);
+    height: clamp(235px, 24vw, 310px);
+    padding: 1.45rem 1.25rem;
+  }
+  .sun-hero-card .tree-hero-title {
+    font-size: 1.08rem;
+  }
+  .sun-hero-card .tree-hero-tagline {
+    display: none;
+  }
+  .zoom-branch-panel {
+    width: min(290px, 32vw);
+  }
+}
+
+@media (max-width: 960px) {
+  body.classic-mode .nav-links {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+  body.classic-mode .nav-links.open {
+    display: flex;
+  }
+  body.classic-mode .mobile-menu-btn {
+    display: grid;
+  }
+  .sun-hero-card {
+    top: 12px;
+    left: 12px;
+    width: 215px;
+    height: 215px;
+    padding: 1.1rem 1rem;
+  }
+  .sun-hero-card .tree-hero-title {
+    font-size: 0.96rem;
+  }
+  .sun-hero-card .tree-hero-role,
+  .sun-pill {
+    font-size: 0.7rem;
+  }
+  .tree-github-stats {
+    display: none;
+  }
+  .tree-nav-pill {
+    top: 12px;
+    max-width: calc(100vw - 24px);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.6rem;
+  }
+  .zoom-branch-panel {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 33vh;
+  }
+  .tree-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-inner {
+    gap: 0.4rem;
+  }
+  #brand-name {
+    display: none;
+  }
+  .nav-actions {
+    gap: 0.35rem;
+  }
+  .nav-actions .btn-sm {
+    padding: 0.36rem 0.56rem;
+    font-size: 0.76rem;
+  }
+  .sun-hero-card {
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 24px);
+    border-radius: var(--radius);
+    padding: 0.7rem 0.85rem;
+    text-align: left;
+  }
+  .sun-rays {
+    display: none;
+  }
+  .sun-content {
+    align-items: flex-start;
+  }
+  .sun-hero-card .tree-hero-cta {
+    justify-content: flex-start;
+  }
+  .contact-float {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-width: none;
+    padding: 0.6rem 0.75rem;
+  }
+  .contact-float-body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .contact-float-item {
+    flex: 1 1 130px;
+    padding: 0.35rem 0.5rem;
+  }
+  .footer {
+    padding-bottom: 125px;
   }
 }

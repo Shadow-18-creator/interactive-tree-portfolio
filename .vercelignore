@@ -1,2 +1,4 @@
 server.py
 __pycache__/
+tests/
+package.json

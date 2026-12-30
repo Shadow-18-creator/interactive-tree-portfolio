@@ -1,0 +1,9 @@
+{
+  "name": "interactive-tree-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Living Tree Portfolio with Day/Night Scenery, Procedural Branches, and Static/JSON Storage",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
