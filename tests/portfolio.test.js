@@ -180,6 +180,39 @@ test("computeSmartBranchLayout() adapts branch length to leaf count without over
   }
 });
 
+test("computeSmartBranchLayout() prevents cross-branch pill overlaps in Clubs and Skills", () => {
+  const data = loadPortfolioDataFromDataJs();
+  const domains = core.getTreeDomains(data);
+
+  for (const domainId of ["clubs", "skills"]) {
+    const dom = domains.find((d) => d.id === domainId);
+    assert.ok(dom, `Domain ${domainId} should exist`);
+    const layout = core.computeSmartBranchLayout(dom);
+
+    const allPills = [];
+    layout.branches.forEach((b) => {
+      b.leafPlacements.forEach((lp) => {
+        allPills.push({
+          label: `${b.item.title} :: ${lp.text}`,
+          x1: lp.lx + lp.pillX,
+          y1: lp.ly + lp.pillY,
+          x2: lp.lx + lp.pillX + lp.pillW,
+          y2: lp.ly + lp.pillY + 20
+        });
+      });
+    });
+
+    for (let i = 0; i < allPills.length; i += 1) {
+      for (let j = i + 1; j < allPills.length; j += 1) {
+        const a = allPills[i];
+        const b = allPills[j];
+        const overlaps = a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+        assert.equal(overlaps, false, `[${domainId}] Pills overlapped: "${a.label}" and "${b.label}"`);
+      }
+    }
+  }
+});
+
 test("SEO assets (robots.txt, sitemap.xml, meta tags, Open Graph, JSON-LD) are present", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const robots = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");

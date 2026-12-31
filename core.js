@@ -324,6 +324,15 @@
     return matches;
   }
 
+  function boxesOverlap(a, b, pad = 6) {
+    return (
+      a.x1 - pad < b.x2 + pad &&
+      a.x2 + pad > b.x1 - pad &&
+      a.y1 - pad < b.y2 + pad &&
+      a.y2 + pad > b.y1 - pad
+    );
+  }
+
   function computeSmartBranchLayout(dom) {
     const items = dom?.items || [];
     const n = items.length;
@@ -339,7 +348,7 @@
     }
 
     const spread =
-      n === 1 ? 0 : n === 2 ? 78 : n === 3 ? 124 : Math.min(168, 120 + (n - 3) * 20);
+      n === 1 ? 0 : n === 2 ? 84 : n === 3 ? 132 : Math.min(176, 132 + (n - 3) * 20);
 
     const start = dom.tip;
     let minX = start[0] - 90;
@@ -347,13 +356,18 @@
     let minY = start[1] - 60;
     let maxY = start[1] + 60;
 
+    // Reserve the domain canopy pill + all big tip leaves as fixed obstacles
+    const occupied = [
+      { x1: start[0] - 74, y1: start[1] - 26, x2: start[0] + 74, y2: start[1] + 26 }
+    ];
+
     const branches = items.map((item, i) => {
       const leaves = item.leaves || [];
       const leafCount = leaves.length;
 
-      // Smart adaptive length: short when few leaves, longer when many skills/tech tags
-      const stagger = n >= 3 && i % 2 === 1 ? 56 : 0;
-      const branchLength = Math.min(460, 145 + leafCount * 38 + stagger);
+      // Smart adaptive length + alternating stagger so adjacent branches separate cleanly
+      const stagger = n >= 3 && i % 2 === 1 ? 74 : 0;
+      const branchLength = Math.min(500, 185 + leafCount * 42 + stagger);
 
       const offsetAngle = n === 1 ? 0 : -spread / 2 + (spread / (n - 1)) * i;
       const rad = ((dom.baseAngle + offsetAngle) * Math.PI) / 180;
@@ -370,53 +384,125 @@
         (start[1] + end[1]) / 2 + Math.sin(perpRad) * 28 * curveSign
       ];
 
-      minX = Math.min(minX, end[0] - 110);
-      maxX = Math.max(maxX, end[0] + 110);
-      minY = Math.min(minY, end[1] - 50);
-      maxY = Math.max(maxY, end[1] + 50);
+      // Reserve big tip leaf bounding box
+      const shortTitle = getLeafKeyword(item, dom.id);
+      const rawNote = item.leafNote || item.date || item.category || "";
+      const shortNote = rawNote.length > 22 ? `${rawNote.slice(0, 21)}…` : rawNote;
+      const halfW = Math.max(70, Math.max(shortTitle.length * 4.2, shortNote.length * 3.3) + 22);
+      const halfH = shortNote ? 27 : 22;
 
-      const leafPlacements = leaves.map((leafText, lIdx) => {
-        const t =
-          leafCount === 1 ? 0.56 : 0.34 + (0.45 * lIdx) / (leafCount - 1);
-        const [bx, by] = quadBezierPoint(start, ctrl, end, t);
-        const side = lIdx % 2 === 0 ? 1 : -1;
-        const perpDist = 18;
-        const lx = bx + Math.cos(perpRad) * perpDist * side;
-        const ly = by + Math.sin(perpRad) * perpDist * side;
-
-        const shortLeaf = leafText.length > 18 ? `${leafText.slice(0, 17)}…` : leafText;
-        const pillW = Math.max(48, shortLeaf.length * 6.4 + 14);
-        const dirX = Math.cos(perpRad) * side;
-        const placeRight = Math.abs(dirX) >= 0.2 ? dirX > 0 : side > 0;
-        const pillX = placeRight ? 10 : -pillW - 10;
-        const pillY = side > 0 ? -19 : 5;
-
-        minX = Math.min(minX, lx + pillX);
-        maxX = Math.max(maxX, lx + pillX + pillW);
-        minY = Math.min(minY, ly + pillY);
-        maxY = Math.max(maxY, ly + pillY + 20);
-
-        return {
-          text: leafText,
-          shortLeaf,
-          lx,
-          ly,
-          side,
-          pillW,
-          pillX,
-          pillY
-        };
+      occupied.push({
+        x1: end[0] - halfW,
+        y1: end[1] - halfH,
+        x2: end[0] + halfW,
+        y2: end[1] + halfH
       });
+
+      minX = Math.min(minX, end[0] - halfW - 12);
+      maxX = Math.max(maxX, end[0] + halfW + 12);
+      minY = Math.min(minY, end[1] - halfH - 12);
+      maxY = Math.max(maxY, end[1] + halfH + 12);
 
       return {
         item,
         index: i,
         branchLength,
+        perpRad,
         start,
         ctrl,
         end,
-        leafPlacements
+        leaves,
+        leafPlacements: []
       };
+    });
+
+    // Place every sub-leaf pill with 2D collision avoidance against all obstacles & other pills
+    branches.forEach((br) => {
+      const { start: s, ctrl, end, perpRad, leaves } = br;
+      const leafCount = leaves.length;
+
+      leaves.forEach((leafText, lIdx) => {
+        const baseT =
+          leafCount === 1 ? 0.62 : 0.46 + (0.34 * lIdx) / (leafCount - 1);
+        const prefSide = lIdx % 2 === 0 ? 1 : -1;
+        const shortLeaf = leafText.length > 18 ? `${leafText.slice(0, 17)}…` : leafText;
+        const pillW = Math.max(48, shortLeaf.length * 6.4 + 14);
+        const pillH = 18;
+
+        const candidates = [];
+        const tOffsets = [0, 0.06, -0.06, 0.12, -0.12];
+        const perpSteps = [18, 36, 54, 72];
+        const yNudges = [0, -24, 24, -46, 46];
+
+        for (const tOff of tOffsets) {
+          const t = Math.max(0.28, Math.min(0.86, baseT + tOff));
+          for (const pDist of perpSteps) {
+            for (const side of [prefSide, -prefSide]) {
+              for (const yNudge of yNudges) {
+                candidates.push({ t, pDist, side, yNudge });
+              }
+            }
+          }
+        }
+
+        let chosen = null;
+        for (const cand of candidates) {
+          const [bx, by] = quadBezierPoint(s, ctrl, end, cand.t);
+          const lx = bx + Math.cos(perpRad) * cand.pDist * cand.side;
+          const ly = by + Math.sin(perpRad) * cand.pDist * cand.side + cand.yNudge;
+
+          const dirX = Math.cos(perpRad) * cand.side;
+          const placeRight = Math.abs(dirX) >= 0.2 ? dirX > 0 : cand.side > 0;
+          const pillX = placeRight ? 10 : -pillW - 10;
+          const pillY = cand.side > 0 ? -19 : 5;
+
+          const box = {
+            x1: lx + pillX,
+            y1: ly + pillY,
+            x2: lx + pillX + pillW,
+            y2: ly + pillY + pillH
+          };
+
+          if (!occupied.some((o) => boxesOverlap(box, o, 6))) {
+            chosen = { lx, ly, side: cand.side, pillW, pillX, pillY, box };
+            break;
+          }
+        }
+
+        if (!chosen) {
+          const [bx, by] = quadBezierPoint(s, ctrl, end, baseT);
+          const lx = bx + Math.cos(perpRad) * 22 * prefSide;
+          const ly = by + Math.sin(perpRad) * 22 * prefSide;
+          const pillX = prefSide > 0 ? 10 : -pillW - 10;
+          const pillY = prefSide > 0 ? -19 : 5;
+          chosen = {
+            lx,
+            ly,
+            side: prefSide,
+            pillW,
+            pillX,
+            pillY,
+            box: { x1: lx + pillX, y1: ly + pillY, x2: lx + pillX + pillW, y2: ly + pillY + pillH }
+          };
+        }
+
+        occupied.push(chosen.box);
+        minX = Math.min(minX, chosen.box.x1 - 8);
+        maxX = Math.max(maxX, chosen.box.x2 + 8);
+        minY = Math.min(minY, chosen.box.y1 - 8);
+        maxY = Math.max(maxY, chosen.box.y2 + 8);
+
+        br.leafPlacements.push({
+          text: leafText,
+          shortLeaf,
+          lx: chosen.lx,
+          ly: chosen.ly,
+          side: chosen.side,
+          pillW: chosen.pillW,
+          pillX: chosen.pillX,
+          pillY: chosen.pillY
+        });
+      });
     });
 
     return {

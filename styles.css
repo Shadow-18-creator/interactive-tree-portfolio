@@ -1558,13 +1558,9 @@ body.tree-mode .mobile-menu-btn {
 }
 
 .tree-hero-card.compact-hidden {
-  opacity: 0.24;
-  transform: scale(0.92);
-}
-
-.tree-hero-card.compact-hidden:hover {
-  opacity: 1;
-  transform: scale(1);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.9);
 }
 
 .tree-nav-pill {
@@ -1616,6 +1612,10 @@ body.tree-mode .mobile-menu-btn {
 
 .zoom-branch-panel.visible {
   display: flex;
+}
+
+body.tree-mode .zoom-branch-panel.visible ~ .tree-hint {
+  display: none;
 }
 
 .zoom-panel-head {
