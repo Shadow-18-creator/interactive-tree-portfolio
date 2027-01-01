@@ -180,6 +180,9 @@
           leaves: p.techStack || [],
           details: {
             summary: p.fullDescription || p.shortDescription,
+            problem: p.problem || "",
+            contribution: p.contribution || "",
+            verification: p.verification || "",
             highlights: p.features || [],
             techStack: p.techStack || [],
             imageUrl: p.imageUrl || "",
@@ -348,7 +351,7 @@
     }
 
     const spread =
-      n === 1 ? 0 : n === 2 ? 84 : n === 3 ? 132 : Math.min(176, 132 + (n - 3) * 20);
+      n === 1 ? 0 : n === 2 ? 84 : n === 3 ? 132 : Math.min(220, 132 + (n - 3) * 20);
 
     const start = dom.tip;
     let minX = start[0] - 90;
@@ -366,8 +369,8 @@
       const leafCount = leaves.length;
 
       // Smart adaptive length + alternating stagger so adjacent branches separate cleanly
-      const stagger = n >= 3 && i % 2 === 1 ? 74 : 0;
-      const branchLength = Math.min(500, 185 + leafCount * 42 + stagger);
+      const stagger = n >= 3 && i % 2 === 1 ? (n >= 6 ? 110 : 74) : 0;
+      const branchLength = Math.min(580, 185 + leafCount * 42 + stagger);
 
       const offsetAngle = n === 1 ? 0 : -spread / 2 + (spread / (n - 1)) * i;
       const rad = ((dom.baseAngle + offsetAngle) * Math.PI) / 180;
@@ -430,12 +433,12 @@
         const pillH = 18;
 
         const candidates = [];
-        const tOffsets = [0, 0.06, -0.06, 0.12, -0.12];
-        const perpSteps = [18, 36, 54, 72];
-        const yNudges = [0, -24, 24, -46, 46];
+        const tOffsets = [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18];
+        const perpSteps = [18, 36, 56, 78, 102];
+        const yNudges = [0, -24, 24, -48, 48, -72, 72, -96, 96];
 
         for (const tOff of tOffsets) {
-          const t = Math.max(0.28, Math.min(0.86, baseT + tOff));
+          const t = Math.max(0.26, Math.min(0.88, baseT + tOff));
           for (const pDist of perpSteps) {
             for (const side of [prefSide, -prefSide]) {
               for (const yNudge of yNudges) {
@@ -471,19 +474,39 @@
 
         if (!chosen) {
           const [bx, by] = quadBezierPoint(s, ctrl, end, baseT);
-          const lx = bx + Math.cos(perpRad) * 22 * prefSide;
-          const ly = by + Math.sin(perpRad) * 22 * prefSide;
-          const pillX = prefSide > 0 ? 10 : -pillW - 10;
-          const pillY = prefSide > 0 ? -19 : 5;
-          chosen = {
-            lx,
-            ly,
-            side: prefSide,
-            pillW,
-            pillX,
-            pillY,
-            box: { x1: lx + pillX, y1: ly + pillY, x2: lx + pillX + pillW, y2: ly + pillY + pillH }
-          };
+          for (let r = 28; r <= 280 && !chosen; r += 26) {
+            for (let a = 0; a < 8 && !chosen; a += 1) {
+              const ang = (a / 8) * Math.PI * 2;
+              const lx = bx + Math.cos(ang) * r;
+              const ly = by + Math.sin(ang) * r;
+              const pillX = Math.cos(ang) >= 0 ? 10 : -pillW - 10;
+              const pillY = -9;
+              const box = {
+                x1: lx + pillX,
+                y1: ly + pillY,
+                x2: lx + pillX + pillW,
+                y2: ly + pillY + pillH
+              };
+              if (!occupied.some((o) => boxesOverlap(box, o, 6))) {
+                chosen = { lx, ly, side: Math.cos(ang) >= 0 ? 1 : -1, pillW, pillX, pillY, box };
+              }
+            }
+          }
+          if (!chosen) {
+            const lx = bx + Math.cos(perpRad) * 22 * prefSide;
+            const ly = by + Math.sin(perpRad) * 22 * prefSide;
+            const pillX = prefSide > 0 ? 10 : -pillW - 10;
+            const pillY = prefSide > 0 ? -19 : 5;
+            chosen = {
+              lx,
+              ly,
+              side: prefSide,
+              pillW,
+              pillX,
+              pillY,
+              box: { x1: lx + pillX, y1: ly + pillY, x2: lx + pillX + pillW, y2: ly + pillY + pillH }
+            };
+          }
         }
 
         occupied.push(chosen.box);

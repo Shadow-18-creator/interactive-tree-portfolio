@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Devansh Sharma — AI &amp; Full-Stack Developer Portfolio</title>
-  <meta name="description" content="Interactive Living Tree Portfolio of Devansh Sharma — B.Tech CSE student at ABES Engineering College specializing in AI engineering, RAG systems, offline-first PWAs, and full-stack web development." />
-  <meta name="keywords" content="Devansh Sharma, Portfolio, AI Developer, Full-Stack Developer, Python, TypeScript, RAG, MCP, ABES Engineering College, Truth Chronicles, PeerGroup, Student Portal" />
+  <meta name="description" content="Interactive Living Tree Portfolio of Devansh Sharma — First-year B.Tech CSE student, full-stack developer, AI & systems enthusiast, and fiction writer." />
+  <meta name="keywords" content="Devansh Sharma, Portfolio, Student Developer, Full-Stack Developer, AI, Grafana k6, RAG, MCP, Truth Chronicles, PeerGroup, Student Portal" />
   <meta name="author" content="Devansh Sharma" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#15803d" />
@@ -14,15 +14,15 @@
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Devansh Sharma — AI &amp; Full-Stack Developer Portfolio" />
-  <meta property="og:description" content="Explore Devansh Sharma's projects (The Truth Chronicles Reader, Student Portal PWA, PeerGroup), skills, education, and achievements in an interactive living tree portfolio." />
+  <meta property="og:title" content="Devansh Sharma — Student Developer, AI &amp; Full-Stack Portfolio" />
+  <meta property="og:description" content="Explore Devansh Sharma's software systems (The Truth Chronicles Reader, PeerGroup, Student Portal), k6 engineering experiments, and original creative writing in an interactive living tree portfolio." />
   <meta property="og:url" content="https://portfolio-three-amber-hyoafjij49.vercel.app/" />
   <meta property="og:image" content="https://portfolio-three-amber-hyoafjij49.vercel.app/assets/og-card.svg" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Devansh Sharma — AI &amp; Full-Stack Developer Portfolio" />
-  <meta name="twitter:description" content="Interactive Living Tree Portfolio featuring AI engineering, RAG pipelines, and full-stack web apps." />
+  <meta name="twitter:title" content="Devansh Sharma — Student Developer, AI &amp; Full-Stack Portfolio" />
+  <meta name="twitter:description" content="Interactive Living Tree Portfolio featuring full-stack & AI projects, k6 performance experiments, and original creative writing." />
   <meta name="twitter:image" content="https://portfolio-three-amber-hyoafjij49.vercel.app/assets/og-card.svg" />
 
   <!-- Structured Data (JSON-LD) -->
@@ -33,14 +33,16 @@
       "name": "Devansh Sharma",
       "url": "https://portfolio-three-amber-hyoafjij49.vercel.app/",
       "email": "mailto:sharmadevansh0606@gmail.com",
-      "jobTitle": "B.Tech CSE Student & AI / Full-Stack Developer",
+      "jobTitle": "First-Year CSE Student, Full-Stack & AI Developer, Writer",
       "affiliation": {
         "@type": "CollegeOrUniversity",
         "name": "ABES Engineering College"
       },
       "sameAs": [
         "https://github.com/Shadow-18-creator",
-        "https://linkedin.com/in/devansh-sharma-5312933ab"
+        "https://www.linkedin.com/in/devansh-sharma-5312933ab/",
+        "https://medium.com/@sharmadevansh0606",
+        "https://www.instagram.com/devansh906831/"
       ]
     }
   </script>
@@ -64,10 +66,10 @@
         <a href="#education">Education</a>
         <a href="#skills">Skills</a>
         <a href="#projects">Projects</a>
-        <a href="#credentials">Certifications</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#writing">Writing</a>
+        <a href="#credentials">Achievements</a>
         <a href="#clubs">Clubs</a>
-        <a href="#hobbies">Hobbies</a>
-        <a href="#more">More</a>
       </nav>
 
       <div class="nav-actions">
@@ -359,6 +361,7 @@
         <div class="card about-card tilt-card">
           <p id="about-summary" class="about-summary"></p>
           <ul id="about-highlights" class="highlight-list"></ul>
+          <div id="working-style-grid" class="two-col" style="margin-top: 1.25rem;"></div>
         </div>
       </div>
     </section>
@@ -398,6 +401,28 @@
           </div>
         </div>
         <div id="projects-grid" class="grid grid-3"></div>
+      </div>
+    </section>
+
+    <!-- Performance, Testing & Engineering Experiments Section -->
+    <section id="experiments" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Performance, Testing &amp; Engineering Experiments</h2>
+          <p class="section-sub">Measured Grafana k6 load, spike, stress, and soak experiments against local builds (engineering experiments, not proven production capacity claims).</p>
+        </div>
+        <div id="experiments-grid" class="grid grid-3"></div>
+      </div>
+    </section>
+
+    <!-- Writing & Intellectual Property Section -->
+    <section id="writing" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Writing &amp; Intellectual Property</h2>
+          <p class="section-sub">Original fiction, Hindi/Urdu-influenced poetry, and essays exploring technology, storytelling, and philosophy.</p>
+        </div>
+        <div id="writing-grid" class="grid grid-3"></div>
       </div>
     </section>
 
@@ -481,9 +506,21 @@
         </div>
         <p class="modal-date" id="modal-project-date"></p>
         <p id="modal-project-desc" class="modal-desc"></p>
+        <div id="modal-project-problem-wrap" style="display:none; margin-bottom:0.85rem;">
+          <h4>Problem Solved</h4>
+          <p id="modal-project-problem" class="modal-desc" style="margin-bottom:0;"></p>
+        </div>
+        <div id="modal-project-contribution-wrap" style="display:none; margin-bottom:0.85rem;">
+          <h4>My Contribution</h4>
+          <p id="modal-project-contribution" class="modal-desc" style="margin-bottom:0;"></p>
+        </div>
         <div id="modal-project-features-wrap">
-          <h4>Key Highlights & Features</h4>
+          <h4>Key Highlights &amp; Features</h4>
           <ul id="modal-project-features" class="highlight-list"></ul>
+        </div>
+        <div id="modal-project-verification-wrap" style="display:none; margin:0.85rem 0;">
+          <h4>Testing &amp; Verification</h4>
+          <p id="modal-project-verification" class="modal-desc" style="margin-bottom:0;"></p>
         </div>
         <div>
           <h4>Tech Stack</h4>

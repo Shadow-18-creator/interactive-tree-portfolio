@@ -99,6 +99,8 @@
     renderEducation();
     renderSkills();
     renderProjects();
+    renderExperiments();
+    renderWriting();
     renderCredentials();
     renderClubs();
     renderHobbies();
@@ -134,11 +136,17 @@
     if (safeUrl(p.linkedin)) {
       links.push(`<a class="btn btn-outline" href="${esc(safeUrl(p.linkedin))}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>`);
     }
+    if (safeUrl(p.medium)) {
+      links.push(`<a class="btn btn-outline" href="${esc(safeUrl(p.medium))}" target="_blank" rel="noopener noreferrer">Medium ↗</a>`);
+    }
+    if (safeUrl(p.instagram)) {
+      links.push(`<a class="btn btn-outline" href="${esc(safeUrl(p.instagram))}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>`);
+    }
     if (p.email) {
       links.push(`<a class="btn btn-outline" href="mailto:${esc(p.email)}">Email Me</a>`);
     }
     if (safeUrl(p.resumeUrl) && p.resumeUrl !== "#") {
-      links.push(`<a class="btn btn-outline" href="${esc(safeUrl(p.resumeUrl))}" target="_blank" rel="noopener noreferrer">Resume ↗</a>`);
+      links.push(`<a class="btn btn-outline" href="${esc(safeUrl(p.resumeUrl))}" target="_blank" rel="noopener noreferrer" download>Resume PDF ⬇</a>`);
     }
     document.getElementById("hero-links").innerHTML = links.join("");
 
@@ -147,6 +155,20 @@
     document.getElementById("about-highlights").innerHTML = highlights
       .map((item) => `<li>${esc(item)}</li>`)
       .join("");
+
+    const wsGrid = document.getElementById("working-style-grid");
+    if (wsGrid) {
+      const ws = p.workingStyle || [];
+      const ci = p.careerInterests || [];
+      wsGrid.innerHTML = [
+        ws.length
+          ? `<div><h3 class="sub-heading">Working Style &amp; Strengths</h3><ul class="highlight-list">${ws.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+          : "",
+        ci.length
+          ? `<div><h3 class="sub-heading">Career Interests</h3><div class="pill-row">${ci.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div>`
+          : ""
+      ].join("");
+    }
 
     renderContactFloat(p);
   }
@@ -270,6 +292,70 @@
     });
   }
 
+  function renderExperiments() {
+    const grid = document.getElementById("experiments-grid");
+    if (!grid) return;
+    const benchmarks = state.benchmarks || [];
+    grid.innerHTML = benchmarks
+      .map(
+        (b) => `
+      <article class="card">
+        <span class="badge">${esc(b.profile)}</span>
+        <h3 class="card-title">${esc(b.project)}</h3>
+        <div class="card-meta">${esc(b.environment)}</div>
+        <ul class="highlight-list" style="margin-top:0.65rem;">
+          ${(b.metrics || []).map((m) => `<li>${esc(m)}</li>`).join("")}
+        </ul>
+        ${b.notes ? `<p class="card-text" style="margin-top:0.6rem;">${esc(b.notes)}</p>` : ""}
+      </article>`
+      )
+      .join("");
+  }
+
+  function renderWriting() {
+    const grid = document.getElementById("writing-grid");
+    if (!grid) return;
+    const w = state.writing || {};
+    const novel = w.novel || {};
+    const poetry = w.poetry || {};
+    const medium = w.medium || {};
+    const medUrl = safeUrl(medium.profileUrl);
+
+    const cards = [];
+    if (novel.title) {
+      cards.push(`
+        <article class="card">
+          <span class="badge">${esc(novel.wordCount || "Original Novel")} • ${esc(novel.status || "IP")}</span>
+          <h3 class="card-title">${esc(novel.title)}</h3>
+          <p class="card-text">${esc(novel.summary || "")}</p>
+        </article>`);
+    }
+    if (poetry.count) {
+      cards.push(`
+        <article class="card">
+          <span class="badge">${esc(poetry.count)}</span>
+          <h3 class="card-title">Poetry (${esc(poetry.style || "Original")})</h3>
+          <div class="pill-row" style="margin-bottom:0.65rem;">
+            ${(poetry.themes || []).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}
+          </div>
+          ${(poetry.samples || []).map((s) => `<p class="card-text"><strong>${esc(s.title)}:</strong> ${esc(s.excerpt)}</p>`).join("")}
+        </article>`);
+    }
+    if (medUrl) {
+      cards.push(`
+        <article class="card">
+          <span class="badge">Medium Essays</span>
+          <h3 class="card-title">Articles &amp; Ideas</h3>
+          <p class="card-text">${esc(medium.note || "")}</p>
+          <div class="pill-row" style="margin-bottom:0.75rem;">
+            ${(medium.topics || []).map((t) => `<span class="pill">${esc(t)}</span>`).join("")}
+          </div>
+          <a class="btn btn-sm btn-outline" href="${esc(medUrl)}" target="_blank" rel="noopener noreferrer">Read on Medium ↗</a>
+        </article>`);
+    }
+    grid.innerHTML = cards.join("");
+  }
+
   function renderCredentials() {
     const certContainer = document.getElementById("certifications-list");
     certContainer.innerHTML = (state.certifications || [])
@@ -379,6 +465,22 @@
     document.getElementById("modal-project-title").textContent = proj.title;
     document.getElementById("modal-project-date").textContent = proj.date ? `Year: ${proj.date}` : "";
     document.getElementById("modal-project-desc").textContent = proj.fullDescription || proj.shortDescription;
+
+    const probWrap = document.getElementById("modal-project-problem-wrap");
+    if (probWrap) {
+      probWrap.style.display = proj.problem ? "block" : "none";
+      document.getElementById("modal-project-problem").textContent = proj.problem || "";
+    }
+    const contribWrap = document.getElementById("modal-project-contribution-wrap");
+    if (contribWrap) {
+      contribWrap.style.display = proj.contribution ? "block" : "none";
+      document.getElementById("modal-project-contribution").textContent = proj.contribution || "";
+    }
+    const verWrap = document.getElementById("modal-project-verification-wrap");
+    if (verWrap) {
+      verWrap.style.display = proj.verification ? "block" : "none";
+      document.getElementById("modal-project-verification").textContent = proj.verification || "";
+    }
 
     const featuresWrap = document.getElementById("modal-project-features-wrap");
     const features = proj.features || [];
@@ -938,6 +1040,9 @@
     if (safeUrl(p.linkedin)) {
       links.push(`<a class="btn btn-sm btn-outline" href="${esc(safeUrl(p.linkedin))}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>`);
     }
+    if (safeUrl(p.medium)) {
+      links.push(`<a class="btn btn-sm btn-outline" href="${esc(safeUrl(p.medium))}" target="_blank" rel="noopener noreferrer">Medium ↗</a>`);
+    }
     if (p.email) {
       links.push(`<a class="btn btn-sm btn-outline" href="mailto:${esc(p.email)}">Email</a>`);
     }
@@ -1339,6 +1444,22 @@
     document.getElementById("modal-project-date").textContent = item.date ? `Period / Year: ${item.date}` : "";
     document.getElementById("modal-project-desc").textContent = item.details?.summary || "";
 
+    const probWrap = document.getElementById("modal-project-problem-wrap");
+    if (probWrap) {
+      probWrap.style.display = item.details?.problem ? "block" : "none";
+      document.getElementById("modal-project-problem").textContent = item.details?.problem || "";
+    }
+    const contribWrap = document.getElementById("modal-project-contribution-wrap");
+    if (contribWrap) {
+      contribWrap.style.display = item.details?.contribution ? "block" : "none";
+      document.getElementById("modal-project-contribution").textContent = item.details?.contribution || "";
+    }
+    const verWrap = document.getElementById("modal-project-verification-wrap");
+    if (verWrap) {
+      verWrap.style.display = item.details?.verification ? "block" : "none";
+      document.getElementById("modal-project-verification").textContent = item.details?.verification || "";
+    }
+
     const featuresWrap = document.getElementById("modal-project-features-wrap");
     const highlights = item.details?.highlights || [];
     featuresWrap.style.display = highlights.length ? "block" : "none";
@@ -1381,6 +1502,8 @@
       p.phone ? { label: "Phone", val: p.phone, copy: p.phone } : null,
       liId ? { label: "LinkedIn ID", val: liId, copy: liUrl || liId } : null,
       p.email ? { label: "Email", val: p.email, copy: p.email } : null,
+      safeUrl(p.medium) ? { label: "Medium", val: "@sharmadevansh0606", copy: safeUrl(p.medium) } : null,
+      safeUrl(p.instagram) ? { label: "Instagram", val: "@devansh906831", copy: safeUrl(p.instagram) } : null,
       p.location ? { label: "Location", val: p.location, copy: p.location } : null
     ].filter(Boolean);
 

@@ -76,7 +76,7 @@ test("getTreeDomains() normalizes all 7 portfolio domains with full data", () =>
   );
 
   const projectsDom = domains.find((d) => d.id === "projects");
-  assert.equal(projectsDom.items.length, 3);
+  assert.equal(projectsDom.items.length, 4);
   projectsDom.items.forEach((p) => {
     assert.ok(p.details.links.githubUrl.startsWith("https://github.com/"));
     assert.ok(p.details.links.liveUrl.startsWith("https://"));
@@ -84,7 +84,7 @@ test("getTreeDomains() normalizes all 7 portfolio domains with full data", () =>
   });
 
   const skillsDom = domains.find((d) => d.id === "skills");
-  assert.equal(skillsDom.items.length, 4);
+  assert.equal(skillsDom.items.length, 8);
   assert.ok(skillsDom.items[0].leaves.includes("Python"));
 });
 
@@ -98,8 +98,8 @@ test("filterSearchItems() matches across domains for Ctrl+K search", () => {
   assert.ok(pythonHits.some((h) => h.dom.id === "projects"));
 
   const peerHits = core.filterSearchItems(data, "peergroup");
-  assert.equal(peerHits.length, 1);
-  assert.equal(peerHits[0].dom.id, "projects");
+  assert.ok(peerHits.length >= 1);
+  assert.ok(peerHits.some((h) => h.dom.id === "projects"));
 
   const none = core.filterSearchItems(data, "nonexistent_xyz_999");
   assert.equal(none.length, 0);
