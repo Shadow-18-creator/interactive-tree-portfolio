@@ -127,7 +127,8 @@
     document.getElementById("hero-name").textContent = p.name;
     document.getElementById("hero-role").textContent = p.role;
     document.getElementById("hero-tagline").textContent = p.tagline;
-    document.getElementById("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.name}. Built as a lightweight static portfolio.`;
+    const endYear = Math.max(2027, new Date().getFullYear());
+    document.getElementById("footer-copy").textContent = `© 2026–${endYear} ${p.name}. All rights reserved.`;
 
     const links = [];
     if (safeUrl(p.github)) {
