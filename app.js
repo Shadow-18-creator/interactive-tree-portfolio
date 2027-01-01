@@ -617,7 +617,7 @@
       skills: `
         <form id="manager-add-form" class="form-grid">
           <div class="field"><label>Category *</label><input name="category" value="${esc(editingItem?.category || "")}" required placeholder="e.g. Cloud & DevOps" /></div>
-          <div class="field"><label>Skills (comma-separated) *</label><input name="items" value="${esc((editingItem?.items || []).join(", "))}" required placeholder="AWS, Docker, GitHub Actions" /></div>
+          <div class="field"><label>Skills (comma-separated, optional "(Level)") *</label><input name="items" value="${esc((editingItem?.items || []).map((it) => typeof it === "string" ? it : (it.level ? `${it.name} (${it.level})` : it.name)).join(", "))}" required placeholder="Python (Hands-on), RAG (Project Exp)" /></div>
           <div class="form-actions-row">
             <button type="submit" class="btn btn-primary">${editingItem ? "Save Skill Group" : "+ Add Skill Group"}</button>
             ${editingItem ? `<button type="button" class="btn btn-outline" id="cancel-edit-btn">Cancel</button>` : ""}
@@ -799,7 +799,10 @@
       } else if (activeManagerTab === "skills") {
         entry = {
           category: fd.get("category").trim(),
-          items: splitCsv(fd.get("items"))
+          items: splitCsv(fd.get("items")).map((raw) => {
+            const m = raw.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+            return m ? { name: m[1].trim(), level: m[2].trim() } : raw;
+          })
         };
       } else if (activeManagerTab === "hobbies") {
         entry = {
