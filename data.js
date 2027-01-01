@@ -72,96 +72,74 @@ window.PORTFOLIO_DATA = {
   ],
   "skills": [
     {
-      "category": "Programming Languages",
-      "items": ["JavaScript", "TypeScript", "Python", "SQL", "HTML5", "CSS3"]
-    },
-    {
-      "category": "Frontend Development",
+      "category": "Hands-on Experience (Strongest Practical Areas)",
       "items": [
-        "React",
-        "React 19",
-        "TanStack Router",
-        "TanStack Start",
-        "Tailwind CSS",
-        "Responsive UI",
-        "SVG & Canvas",
-        "PWA"
+        { "name": "JavaScript", "level": "Hands-on" },
+        { "name": "React", "level": "Hands-on" },
+        { "name": "HTML5 & CSS3", "level": "Hands-on" },
+        { "name": "TypeScript", "level": "Hands-on" },
+        { "name": "Python", "level": "Hands-on" },
+        { "name": "Tailwind CSS", "level": "Hands-on" },
+        { "name": "Git & GitHub", "level": "Hands-on" },
+        { "name": "Vite", "level": "Hands-on" },
+        { "name": "Supabase", "level": "Hands-on" },
+        { "name": "Firebase", "level": "Hands-on" }
       ]
     },
     {
-      "category": "Backend Development",
+      "category": "Project Experience (Implemented in Workflows)",
       "items": [
-        "Node.js",
-        "REST APIs",
-        "Server Architecture",
-        "API Validation & Auth",
-        "WebSockets",
-        "Async Workflows"
+        { "name": "Node.js", "level": "Project Exp" },
+        { "name": "REST APIs", "level": "Project Exp" },
+        { "name": "PostgreSQL", "level": "Project Exp" },
+        { "name": "SQL", "level": "Project Exp" },
+        { "name": "TanStack Start", "level": "Project Exp" },
+        { "name": "TanStack Router", "level": "Project Exp" },
+        { "name": "Drizzle ORM", "level": "Project Exp" },
+        { "name": "WebSockets", "level": "Project Exp" },
+        { "name": "Auth & Authorization", "level": "Project Exp" },
+        { "name": "PWA & Offline Sync", "level": "Project Exp" },
+        { "name": "Payment Integrations", "level": "Project Exp" },
+        { "name": "AI / LLM Integration", "level": "Project Exp" },
+        { "name": "RAG", "level": "Project Exp" },
+        { "name": "AI Project Evaluation", "level": "Project Exp" },
+        { "name": "Repository Analysis", "level": "Project Exp" },
+        { "name": "MCP Integration", "level": "Project Exp" }
       ]
     },
     {
-      "category": "Databases & Auth",
+      "category": "Applied Concepts (Architecture & Engineering)",
       "items": [
-        "PostgreSQL",
-        "Supabase",
-        "Firebase",
-        "Drizzle ORM",
-        "Schema Design",
-        "Row-Level Security (RLS)",
-        "Multitenant Isolation"
+        { "name": "Multitenant Architecture", "level": "Applied" },
+        { "name": "Row-Level Security", "level": "Applied" },
+        { "name": "Database Schema Design", "level": "Applied" },
+        { "name": "Tenant Isolation", "level": "Applied" },
+        { "name": "AES-256-GCM", "level": "Applied" },
+        { "name": "API Validation", "level": "Applied" },
+        { "name": "Rate Limiting", "level": "Applied" },
+        { "name": "Secret Management", "level": "Applied" },
+        { "name": "Async Workflows", "level": "Applied" },
+        { "name": "AI Agents & Orchestration", "level": "Applied" },
+        { "name": "Prompt Engineering", "level": "Applied" },
+        { "name": "Caching Strategies", "level": "Applied" },
+        { "name": "Security-Oriented Testing", "level": "Applied" },
+        { "name": "Load, Stress, Spike & Soak", "level": "Applied" },
+        { "name": "Performance Analysis", "level": "Applied" }
       ]
     },
     {
-      "category": "AI & Intelligent Systems",
+      "category": "Developing Expertise (Next Growth Areas)",
       "items": [
-        "LLM Integration",
-        "AI Project Evaluation",
-        "RAG",
-        "AI Agents",
-        "Model Fallbacks",
-        "Prompt Engineering",
-        "Repo Analysis",
-        "AI Automation"
-      ]
-    },
-    {
-      "category": "Security & Reliability",
-      "items": [
-        "API Security",
-        "Auth & Authorization",
-        "Input Validation",
-        "Rate Limiting",
-        "Secret Management",
-        "AES-256-GCM",
-        "Tenant Isolation",
-        "Edge-Case Testing"
-      ]
-    },
-    {
-      "category": "Testing & Performance",
-      "items": [
-        "Grafana k6",
-        "Vitest",
-        "Pytest",
-        "Integration Testing",
-        "Load & Stress Testing",
-        "Spike & Soak Testing",
-        "Performance Analysis",
-        "TS Static Checking"
-      ]
-    },
-    {
-      "category": "Dev & Deployment Tools",
-      "items": [
-        "Git",
-        "GitHub",
-        "Vite",
-        "Vercel",
-        "Render",
-        "Capacitor",
-        "Supabase",
-        "Lovable",
-        "VS Code"
+        { "name": "Deep JS Internals", "level": "Developing" },
+        { "name": "Advanced TypeScript", "level": "Developing" },
+        { "name": "Data Structures & Algorithms", "level": "Developing" },
+        { "name": "Advanced Backend Engineering", "level": "Developing" },
+        { "name": "DB Query Optimization", "level": "Developing" },
+        { "name": "Advanced Cybersecurity", "level": "Developing" },
+        { "name": "Production Scalability", "level": "Developing" },
+        { "name": "Memory & Perf Optimization", "level": "Developing" },
+        { "name": "Distributed Systems", "level": "Developing" },
+        { "name": "Advanced Automated Testing", "level": "Developing" }
       ]
     }
   ],

@@ -200,20 +200,30 @@
         hasVines: true,
         baseAngle: -25,
         swayAlt: false,
-        items: (safeData.skills || []).map((s, idx) => ({
-          id: `skill-${idx}`,
-          title: s.category,
-          date: "",
-          category: "Skills",
-          leafNote: (s.items || []).slice(0, 3).join(", "),
-          leaves: s.items || [],
-          details: {
-            summary: `${s.category} toolkit and technologies I work with.`,
-            highlights: [],
-            techStack: s.items || [],
-            links: {}
-          }
-        }))
+        items: (safeData.skills || []).map((s, idx) => {
+          const rawItems = s.items || [];
+          const names = rawItems.map((it) => (typeof it === "string" ? it : it.name)).filter(Boolean);
+          const labeled = rawItems
+            .map((it) => {
+              if (typeof it === "string") return it;
+              return it.level ? `${it.name} (${it.level})` : it.name;
+            })
+            .filter(Boolean);
+          return {
+            id: `skill-${idx}`,
+            title: s.category,
+            date: "",
+            category: "Skills",
+            leafNote: names.slice(0, 3).join(", "),
+            leaves: names,
+            details: {
+              summary: `${s.category} toolkit and technologies (Core, Used, Explored).`,
+              highlights: [],
+              techStack: labeled,
+              links: {}
+            }
+          };
+        })
       },
       {
         id: "certifications",

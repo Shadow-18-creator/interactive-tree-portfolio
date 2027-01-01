@@ -84,7 +84,7 @@ test("getTreeDomains() normalizes all 7 portfolio domains with full data", () =>
   });
 
   const skillsDom = domains.find((d) => d.id === "skills");
-  assert.equal(skillsDom.items.length, 8);
+  assert.equal(skillsDom.items.length, 4);
   assert.ok(skillsDom.items[0].leaves.includes("Python"));
 });
 

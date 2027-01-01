@@ -2220,3 +2220,66 @@ body.tree-mode .zoom-branch-panel.visible ~ .tree-hint {
   position: relative;
   z-index: 2;
 }
+
+.skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.skill-level-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--text-muted);
+}
+
+.skill-level-core .skill-level-tag,
+.skill-level-hands-on .skill-level-tag {
+  background: rgba(22, 163, 74, 0.16);
+  color: #15803d;
+}
+
+.skill-level-used .skill-level-tag,
+.skill-level-project-exp .skill-level-tag {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+.skill-level-explored .skill-level-tag,
+.skill-level-applied .skill-level-tag {
+  background: rgba(124, 58, 237, 0.14);
+  color: #6d28d9;
+}
+
+.skill-level-developing .skill-level-tag {
+  background: rgba(217, 119, 6, 0.15);
+  color: #b45309;
+}
+
+[data-theme="dark"] .skill-level-core .skill-level-tag,
+[data-theme="dark"] .skill-level-hands-on .skill-level-tag {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .skill-level-used .skill-level-tag,
+[data-theme="dark"] .skill-level-project-exp .skill-level-tag {
+  background: rgba(96, 165, 250, 0.18);
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .skill-level-explored .skill-level-tag,
+[data-theme="dark"] .skill-level-applied .skill-level-tag {
+  background: rgba(167, 139, 250, 0.18);
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .skill-level-developing .skill-level-tag {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fcd34d;
+}

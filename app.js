@@ -226,7 +226,14 @@
       <article class="card">
         <h3 class="card-title">${esc(group.category)}</h3>
         <div class="pill-row">
-          ${(group.items || []).map((skill) => `<span class="pill">${esc(skill)}</span>`).join("")}
+          ${(group.items || [])
+            .map((skill) => {
+              const name = typeof skill === "string" ? skill : skill.name;
+              const level = typeof skill === "string" ? "" : (skill.level || "");
+              const levelClass = level ? ` skill-level-${level.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : "";
+              return `<span class="pill skill-pill${levelClass}">${esc(name)}${level ? `<small class="skill-level-tag">${esc(level)}</small>` : ""}</span>`;
+            })
+            .join("")}
         </div>
       </article>`
       )
