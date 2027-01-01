@@ -165,12 +165,16 @@
               <stop offset="50%" stop-color="var(--root-glow)" stop-opacity="1" />
               <stop offset="100%" stop-color="var(--root-glow)" stop-opacity="0.35" />
             </linearGradient>
+
+            <pattern id="bark-photo-pattern" patternUnits="userSpaceOnUse" width="160" height="160">
+              <image href="assets/bark-texture.jpg" x="0" y="0" width="160" height="160" preserveAspectRatio="xMidYMid slice" />
+            </pattern>
           </defs>
 
           <!-- Distant Scenic Hills & Lush Grassy Meadow -->
           <g class="scenery-layer" aria-hidden="true">
-            <path d="M-40,655 Q220,565 480,625 Q760,555 1020,620 Q1140,585 1240,640 L1240,760 L-40,760 Z" fill="url(#hill-far-grad)" opacity="0.65" />
-            <path d="M-40,680 Q180,620 420,665 Q680,610 950,660 Q1120,635 1240,675 L1240,760 L-40,760 Z" fill="url(#meadow-grad)" />
+            <path d="M-40,655 Q220,565 480,625 Q760,555 1020,620 Q1140,585 1240,640 L1240,760 L-40,760 Z" fill="url(#hill-far-grad)" opacity="0.32" />
+            <path d="M-40,680 Q180,620 420,665 Q680,610 950,660 Q1120,635 1240,675 L1240,760 L-40,760 Z" fill="url(#meadow-grad)" opacity="0.45" />
             <!-- Cast Canopy Shadow on Meadow -->
             <ellipse cx="622" cy="702" rx="340" ry="32" class="tree-cast-shadow" />
             <ellipse cx="600" cy="706" rx="500" ry="48" fill="url(#ground-grad)" class="tree-ground" />
@@ -233,6 +237,12 @@
               d="M495,692 C535,660 554,615 560,552 C564,505 554,470 538,432 L572,418 C584,448 594,452 606,448 C618,452 628,442 642,415 L674,430 C652,472 642,510 646,558 C652,618 670,660 708,692 C672,676 638,670 602,670 C566,670 532,676 495,692 Z"
               fill="url(#bark-grad)"
               class="tree-trunk"
+            />
+            <path
+              d="M495,692 C535,660 554,615 560,552 C564,505 554,470 538,432 L572,418 C584,448 594,452 606,448 C618,452 628,442 642,415 L674,430 C652,472 642,510 646,558 C652,618 670,660 708,692 C672,676 638,670 602,670 C566,670 532,676 495,692 Z"
+              fill="url(#bark-photo-pattern)"
+              opacity="0.46"
+              style="mix-blend-mode: multiply; pointer-events: none;"
             />
             <!-- Sunlit Left Bark Rim -->
             <path d="M524,676 C552,642 566,596 569,538 C571,498 564,468 552,438" class="bark-sun-rim" />

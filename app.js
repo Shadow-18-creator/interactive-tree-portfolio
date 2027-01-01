@@ -1419,6 +1419,33 @@
     card.setAttribute("aria-hidden", willOpen ? "false" : "true");
   }
 
+  /* Prebuilt Visual Assets for Canvas Polishing */
+  const TREE_ASSETS = {
+    meadow: { img: new Image(), ready: false },
+    bark: { img: new Image(), ready: false },
+    foliage: { img: new Image(), ready: false }
+  };
+
+  function preloadTreeAssets() {
+    TREE_ASSETS.meadow.img.onload = () => {
+      TREE_ASSETS.meadow.ready = true;
+    };
+    TREE_ASSETS.meadow.img.src = "assets/meadow-backdrop.jpg";
+
+    TREE_ASSETS.bark.img.onload = () => {
+      TREE_ASSETS.bark.ready = true;
+      renderCinematicTree();
+    };
+    TREE_ASSETS.bark.img.src = "assets/bark-texture.jpg";
+
+    TREE_ASSETS.foliage.img.onload = () => {
+      TREE_ASSETS.foliage.ready = true;
+      renderCinematicTree();
+    };
+    TREE_ASSETS.foliage.img.src = "assets/foliage-cluster.png";
+  }
+  preloadTreeAssets();
+
   /* Layer 1: Ambient Sky & Falling Leaves Canvas */
   function initSkyCanvas() {
     const canvas = document.getElementById("sky-canvas");
@@ -1431,6 +1458,22 @@
     }
     resize();
     window.addEventListener("resize", resize);
+
+    let pointerX = 0;
+    let pointerY = 0;
+    window.addEventListener("pointermove", (e) => {
+      pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 18;
+      pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 10;
+    }, { passive: true });
+
+    const fireflies = Array.from({ length: 18 }, () => ({
+      x: Math.random(),
+      y: 0.52 + Math.random() * 0.42,
+      r: 1.5 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2,
+      vx: (Math.random() - 0.5) * 0.0005,
+      vy: (Math.random() - 0.5) * 0.0004
+    }));
 
     const leaves = Array.from({ length: 16 }, () => ({
       x: Math.random() * canvas.width,
@@ -1486,17 +1529,46 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const isDark = document.documentElement.getAttribute("data-theme") !== "light";
 
+      // Draw Prebuilt Meadow & Distant Forest Backdrop with Subtle Parallax
+      if (TREE_ASSETS.meadow.ready) {
+        const img = TREE_ASSETS.meadow.img;
+        const pad = 26;
+        const targetW = canvas.width + pad * 2;
+        const targetH = canvas.height + pad * 2;
+        const scale = Math.max(targetW / img.width, targetH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const drawX = (canvas.width - drawW) / 2 - pointerX;
+        const drawY = (canvas.height - drawH) / 2 - pointerY;
+        ctx.save();
+        ctx.globalAlpha = isDark ? 0.52 : 0.88;
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        ctx.restore();
+
+        if (isDark) {
+          ctx.fillStyle = "rgba(8, 15, 36, 0.62)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          const mistGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          mistGrad.addColorStop(0, "rgba(186, 230, 253, 0.18)");
+          mistGrad.addColorStop(0.65, "rgba(255, 255, 255, 0)");
+          mistGrad.addColorStop(1, "rgba(22, 101, 52, 0.12)");
+          ctx.fillStyle = mistGrad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
       if (isDark) {
-        // Moonlight glow on right + twinkling stars
+        // Moonlight glow on right + twinkling stars + meadow fireflies
         const orbX = canvas.width * 0.82;
         const orbY = canvas.height * 0.16;
-        const orbGrad = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 150);
-        orbGrad.addColorStop(0, "rgba(199, 210, 254, 0.36)");
-        orbGrad.addColorStop(0.35, "rgba(99, 102, 241, 0.14)");
+        const orbGrad = ctx.createRadialGradient(orbX, orbY, 6, orbX, orbY, 170);
+        orbGrad.addColorStop(0, "rgba(199, 210, 254, 0.42)");
+        orbGrad.addColorStop(0.35, "rgba(99, 102, 241, 0.16)");
         orbGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
         ctx.fillStyle = orbGrad;
         ctx.beginPath();
-        ctx.arc(orbX, orbY, 150, 0, Math.PI * 2);
+        ctx.arc(orbX, orbY, 170, 0, Math.PI * 2);
         ctx.fill();
 
         stars.forEach((s) => {
@@ -1505,6 +1577,19 @@
           ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        fireflies.forEach((f) => {
+          f.phase += 0.04;
+          f.x = (f.x + f.vx + 1) % 1;
+          f.y = Math.max(0.45, Math.min(0.95, f.y + f.vy));
+          const glow = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
+          const fx = f.x * canvas.width;
+          const fy = f.y * canvas.height;
+          ctx.fillStyle = `rgba(167, 243, 208, ${glow.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
           ctx.fill();
         });
       } else {
@@ -1671,7 +1756,11 @@
     });
     ctx.restore();
 
-    // Helper: Draw a 3D cylindrically-shaded organic bark segment
+    const barkPattern = TREE_ASSETS.bark.ready
+      ? ctx.createPattern(TREE_ASSETS.bark.img, "repeat")
+      : null;
+
+    // Helper: Draw a 3D cylindrically-shaded organic bark segment with prebuilt bark texture
     function drawShadedSegment(x1, y1, x2, y2, w1, w2) {
       const dx = x2 - x1;
       const dy = y2 - y1;
@@ -1700,14 +1789,24 @@
         grad.addColorStop(1, "#3b2114");
       }
 
-      ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.moveTo(x1 + nx * w1, y1 + ny * w1);
       ctx.quadraticCurveTo(mx + nx * ((w1 + w2) / 2), my + ny * ((w1 + w2) / 2), x2 + nx * w2, y2 + ny * w2);
       ctx.lineTo(x2 - nx * w2, y2 - ny * w2);
       ctx.quadraticCurveTo(mx - nx * ((w1 + w2) / 2), my - ny * ((w1 + w2) / 2), x1 - nx * w1, y1 - ny * w1);
       ctx.closePath();
+
+      ctx.fillStyle = grad;
       ctx.fill();
+
+      if (barkPattern) {
+        ctx.save();
+        ctx.globalAlpha = isDark ? 0.34 : 0.48;
+        ctx.globalCompositeOperation = "multiply";
+        ctx.fillStyle = barkPattern;
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     const leafClusterQueue = [];
@@ -1758,39 +1857,55 @@
       }
     });
 
-    // 4. Render 3-Tier Shaded Botanical Leaves (Shadow -> Mid -> Sunlit Rim)
-    const tiers = isDark
-      ? [
-          { fill: "rgba(4, 47, 46, 0.85)", count: 5, dy: 8 },
-          { fill: "rgba(16, 185, 129, 0.55)", count: 4, dy: 0 },
-          { fill: "rgba(110, 231, 183, 0.42)", count: 3, dy: -8 }
-        ]
-      : [
-          { fill: "rgba(5, 46, 22, 0.78)", count: 5, dy: 8 },
-          { fill: "rgba(21, 128, 61, 0.82)", count: 4, dy: 0 },
-          { fill: "rgba(163, 230, 53, 0.76)", count: 3, dy: -9 }
-        ];
-
-    tiers.forEach((tier) => {
-      ctx.fillStyle = tier.fill;
-      leafClusterQueue.forEach((c) => {
-        for (let i = 0; i < tier.count; i += 1) {
-          const lx = c.x + (rand() - 0.5) * c.r * 1.45;
-          const ly = c.y + tier.dy + (rand() - 0.5) * c.r * 0.95;
-          const rot = rand() * Math.PI * 2;
-          const ls = 5.5 + rand() * 5.5;
-          ctx.save();
-          ctx.translate(lx, ly);
-          ctx.rotate(rot);
-          ctx.beginPath();
-          ctx.moveTo(-ls, 0);
-          ctx.quadraticCurveTo(0, -ls * 0.68, ls, 0);
-          ctx.quadraticCurveTo(0, ls * 0.68, -ls, 0);
-          ctx.fill();
-          ctx.restore();
-        }
+    // 4. Render Lush Foliage Canopy (Prebuilt Botanical Sprite + 3-Tier Depth Fallback)
+    if (TREE_ASSETS.foliage.ready) {
+      const sprite = TREE_ASSETS.foliage.img;
+      leafClusterQueue.forEach((c, idx) => {
+        const size = c.r * 3.1;
+        const rot = (rand() - 0.5) * 0.9;
+        const flip = idx % 2 === 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(rot);
+        ctx.scale(flip, 1);
+        ctx.globalAlpha = isDark ? 0.62 : 0.9;
+        ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+        ctx.restore();
       });
-    });
+    } else {
+      const tiers = isDark
+        ? [
+            { fill: "rgba(4, 47, 46, 0.85)", count: 5, dy: 8 },
+            { fill: "rgba(16, 185, 129, 0.55)", count: 4, dy: 0 },
+            { fill: "rgba(110, 231, 183, 0.42)", count: 3, dy: -8 }
+          ]
+        : [
+            { fill: "rgba(5, 46, 22, 0.78)", count: 5, dy: 8 },
+            { fill: "rgba(21, 128, 61, 0.82)", count: 4, dy: 0 },
+            { fill: "rgba(163, 230, 53, 0.76)", count: 3, dy: -9 }
+          ];
+
+      tiers.forEach((tier) => {
+        ctx.fillStyle = tier.fill;
+        leafClusterQueue.forEach((c) => {
+          for (let i = 0; i < tier.count; i += 1) {
+            const lx = c.x + (rand() - 0.5) * c.r * 1.45;
+            const ly = c.y + tier.dy + (rand() - 0.5) * c.r * 0.95;
+            const rot = rand() * Math.PI * 2;
+            const ls = 5.5 + rand() * 5.5;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            ctx.moveTo(-ls, 0);
+            ctx.quadraticCurveTo(0, -ls * 0.68, ls, 0);
+            ctx.quadraticCurveTo(0, ls * 0.68, -ls, 0);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      });
+    }
 
     // 5. Dappled Golden Sunlight Speckles in Canopy
     ctx.fillStyle = isDark ? "rgba(167, 243, 208, 0.35)" : "rgba(254, 240, 138, 0.48)";
